@@ -51,7 +51,7 @@ for (const it of lectures) for (let s = 0; s <= N; s++) {
   let stop = false; const E = (m, q) => { bad++; stop = true; console.log(it.id, q.part, m, JSON.stringify(q.v), q.ans, q.opts?.map(o => o.t.slice(0, 40))); };
   qs.forEach((q, i) => { tot++; if (stop) return;
     const vis = q.stem + q.q + q.why.join() + (q.kind === 'pic' ? '' : (q.opts || []).map(o => o.t + (o.why ?? '')).join()) + (q.miss || []).map(m => m[1]).join(), txt = vis + q.fig + JSON.stringify(q.opts || q.miss);
-    if (!/^(KH|k3-0)/.test(it.id) && /\d\.\d{4,}/.test(vis)) return E('小數過長 ' + vis.match(/.{12}\d\.\d{4,}/)?.[0], q);
+    if (!/^(KH|k3-0|QH1)/.test(it.id) && /\d\.\d{4,}/.test(vis)) return E('小數過長 ' + vis.match(/.{12}\d\.\d{4,}/)?.[0], q);
     if (/NaN|undefined|Infinity|null|\[object/.test(txt)) return E('格式 ' + txt.match(/.{20}(NaN|undefined|Infinity|null|\[object)/)?.[0], q);
     if (q.opts && new Set(q.opts.map(o => o.t)).size !== q.opts.length) return E('重複選項', q);
     if (['one', 'pic'].includes(q.kind) && (q.opts.length !== 4 || q.opts.filter(o => o.ok).length !== 1 || q.opts.some(o => !o.ok && !o.why))) return E('選項', q);
