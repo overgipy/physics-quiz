@@ -12,7 +12,7 @@ const HOW = { multi: '選出所有正確的敘述', fill: '輸入數值，可取
 const sim = q => q.sim ? `<p class="sim"><a href="${SIM.base}${q.sim}/" target="_blank" rel="noopener">到模擬實驗動手看看：${SIM.name[q.sim]}</a></p>` : '';
 // 詳解附加資源：動畫、老師的講解影片、模擬實驗
 export const bag = [];
-const more = q => { const v = videos[q.id], a = animIds.includes(q.id) ? `<div class="an"><button data-a="anim" data-v="${bag.push(q) - 1}">看動畫</button></div>` : ''; return a + (v ? `<p class="sim"><a href="${v.url}" target="_blank" rel="noopener">${v.c ? '觀念影片' : '看老師講解'}：${v.t}</a></p>` : '') + sim(q); };
+const more = q => { const v = videos[q.id], a = animIds.includes(q.id) ? `<div class="an"><button data-a="anim" data-v="${bag.push(q) - 1}">看動畫</button></div>` : ''; return a + [v || []].flat().map(v => `<p class="sim"><a href="${v.url}" target="_blank" rel="noopener">${v.c ? '觀念影片' : '看老師講解'}：${v.t}</a></p>`).join('') + sim(q); };
 const fig = (q, sel, done) => {                       // 受力圖：把選到的力畫上去
   if (q.kind !== 'force') return q.fig;
   const a = q.opts.map((o, i) => { const on = sel.includes(i); return on || done && o.ok ? Fig.arrow(o.ar, done ? (o.ok ? '#00e676' : '#ff6b84') : '#ffcc00', 'ABCDE'[i]) : ''; }).join('');

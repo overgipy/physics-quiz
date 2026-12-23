@@ -2,7 +2,7 @@
 import { lectures, drills } from '../src/data/curriculum.js'; import { make } from '../src/engine/generator.js'; import { animIds, animOf, frameSvg } from '../src/components/anim.js'; import { videos } from '../src/data/videos.js';
 const all = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x])), num = q => q.ans ?? parseFloat(q.opts?.find(o => o.ok).t);
 // 題號 → 動畫結果應等於第幾小題的答案
-const KEY = { '4-2-13': 1, A36: 0, '4-3-9': 3, C22: 0, '4-4-3': 0, B20: 0, B24: 1, '4-4-7': 0, '4-4-8': 0, B30: 0 };
+const KEY = { '4-2-13': 1, A36: 0, '4-3-9': 3, C22: 0, '4-4-3': 0, B20: 0, B24: 1, '4-4-7': 0, '4-4-8': 0, B30: 0, '6-1-4': 0, H17: 1, '6-1-7': 0 };
 let bad = 0, c = 0, f = 0; const E = (...a) => { bad++; console.log(...a); };
 for (const id of [...animIds, ...Object.keys(videos)]) if (!all[id]) E('沒有這個題號', id);
 for (const id of animIds) for (let s = 0; s < 300; s++) { const qs = make(all[id], s * 7331 + 1, false, s === 0 && !!all[id].src), a = animOf(qs[0]); if (!(a.dur > 0)) { E('時間', id); break; }

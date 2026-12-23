@@ -12,9 +12,11 @@ src/
   data/
     videos.js                講義 QR code 對應的講解影片（題號 → 連結）
     curriculum.js            冊別、章節登記（新增章節從這裡開始）
-    lectures/ch4.js, ch5.js  模式一：講義範例，每節一個 unit
+    lectures/ch4～ch6.js     模式一：講義範例，每節一個 unit
     drills/newton-A～E.js    模式二：原有 86 種變化題
     drills/practice-A～E.js  模式二：講義練習改編的 78 種變化題（ref 為講義出處）
+    drills/gravity-H,J,K.js  模式二：萬有引力（克卜勒、重力場、衛星與雙星）
+    drills/review-DE.js      模式二：週期運動總複習擴充（D27 起、E36 起）
     exams/index.js           模式三：考卷與專題
   engine/
     generator.js             亂數、出題、選項去重

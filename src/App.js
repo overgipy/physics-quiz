@@ -12,6 +12,8 @@ import * as P from './components/pages.js';
 const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x]));
 const allSecs = drillUnits.flatMap(u => u.secs);
 let S = { view: 'home', unit: lectureUnits[0].id, timed: true, set: Object.assign({ lv: [1, 2], ty: [...P.TY], sec: [...allSecs], n: 10, weak: 0 }, load('lj-set2', {})), run: null, rv: 0, rs: 'drill', rq: null };
+// 新上架的子主題：回訪的學生也自動勾選
+S.set.sec = [...new Set([...S.set.sec, ...allSecs.filter(x => !(S.set.known || (load('lj-set2', 0) ? drillUnits[0].secs : allSecs)).includes(x))])]; S.set.known = [...allSecs];
 let notes = load('lj-review', {}), tick = 0;
 const cur = () => S.run.qs[S.run.i], pool = () => S.rs === 'lec' ? lectures : S.rs === 'pr' ? drills.filter(x => x.ref) : drills;
 
@@ -104,7 +106,7 @@ const act = {
   mark: v => { const id = pool()[S.rv].id, m = notes[id] || {}; notes[id] = { ...m, s: m.s === v ? '' : v }; save('lj-review', notes); },
   copy: () => { const t = [...lectures, ...drills].filter(x => notes[x.id]?.s || notes[x.id]?.t).map(x => `${x.src || x.id} ${x.name}：${{ ok: '通過', fix: '待修改' }[notes[x.id].s] || '未標記'}${notes[x.id].t ? '。' + notes[x.id].t : ''}`).join('\n');
     if (!t) say('目前還沒有任何標記或意見。'); else (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => say('已複製，可以直接貼給 Claude 修改。'), () => { $('#msg').innerHTML = '這裡無法自動複製，請長按選取：<br>' + esc(t).replace(/\n/g, '<br>'); }); return 1; },
-  export: () => { const l = S.rs === 'lec', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reviewMd(l ? '講義範例（第四、五章）' : S.rs === 'pr' ? '變化題〈講義第四、五章練習改編〉' : '變化題〈牛頓運動定律及應用〉', pool(), l)], { type: 'text/markdown' })); a.download = `審題稿_${l ? '講義範例' : S.rs === 'pr' ? '練習改編' : '變化題'}.md`; a.click(); say('已開始下載審題稿。'); return 1; },
+  export: () => { const l = S.rs === 'lec', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reviewMd(l ? '講義範例' : S.rs === 'pr' ? '變化題〈講義練習改編〉' : '變化題', pool(), l)], { type: 'text/markdown' })); a.download = `審題稿_${l ? '講義範例' : S.rs === 'pr' ? '練習改編' : '變化題'}.md`; a.click(); say('已開始下載審題稿。'); return 1; },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;

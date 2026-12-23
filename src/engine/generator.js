@@ -17,6 +17,10 @@ export const practice = sec => {
   const items = [], add = (id, ref, type, lv, name, sim, make) => items.push({ id, ref, sec, type, lv, name, sim, make });
   return { items, add, pool: (id, ref, lv, name, q, yes, no, why, fig, sim = '') => add(id, ref, '觀念', lv, name, sim, () => ({ kind: 'multi', q: q + '（多選）', fig: fig || '', yes, no, why })) };
 };
+// 每個敘述隨機取正確或錯誤的版本：rows 為 [正確文字, 錯誤文字, 說明]，至少一項正確；yes/no 皆可為 0 表示固定版本
+export const tf = (r, rows) => { const t = rows.map(([a, b]) => !b ? 1 : !a ? 0 : r.pick([1, 0])); if (!t.includes(1)) t[rows.findIndex(x => x[0])] = 1; return rows.map(([a, b, w], i) => [t[i] ? a : b, t[i], w]); };
+// 科學記號：sci(1.2e-12)→1.2×10⁻¹²
+export const sci = (x, d = 1) => { let e = Math.floor(Math.log10(x) + 1e-9), m = (x / 10 ** e).toFixed(d); if (+m >= 10) { m = (1).toFixed(d); e++; } return `${+m}×10<sup>${String(e).replace('-', '−')}</sup>`; };
 // 分數與根號的文字：fr(2,3)→2/3；fr(2,3,'π')→2π/3
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 export const fr = (a, b = 1, s = '') => { const k = gcd(a, b); a /= k; b /= k; return (a === 1 && s ? s : a + s) + (b > 1 ? '/' + b : ''); };
