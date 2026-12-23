@@ -50,4 +50,6 @@ export const videos = {
   'k3-0-3': V('InWB-mFFOE0', '111 分科，不確定度'), KH9: V('0EJotgH6mTc', '112 分科，不確定度'), KH11: V('7_TRKc8Y5Xw', '聲波速度的因次考題'),
   // 波動與聲波
   WA2: V('xF9XgrmPuTU', '110 指考，地震波預警時間'), 'w1-1-3': V('nYkj7WcTLFQ', 'y–x 圖轉換成 y–t 圖'), WA5: V('Av8wEhOvVhc', '108 指考，質點的振動位移'), WA9: V('bp7v-vmmUfw', '連續週期波，波長的範圍'), WA11: V('mXc2Iz9oBb0', '學測模擬考，由兩點的振動求波速'), 'w1-2-2': V('nCu0LBB9Bd4', '輕重繩的反射波與透射波'), 'w1-3-4': V('AcHdh66igJs', '駐波的視覺暫留'), WD7: V('urHp-bPfRmM', '水波干涉，波程差的應用'),
+  // 光學
+  OA5: V('_cwrwLgjgpQ', '折射基礎練習'), OA7: V('DL49QDTuc58', '折射的偏向角'), OB7: V('SUd4sVrk26Y', '薄膜中的全反射'), 'o1-1-6': V('K3q2seCRuYM', '全反射、透光面積'), OC5: V('3Hi2HnEm3LY', '筷子的視深'), OA12: V('8cVRmOFrhlw', '折射、側位移'), 'o1-2-5': V('jjb9QLgn40U', '視深結合透鏡'), OD10: V('om8Uj6DDPNE', '109 指考，手機鏡頭'), OE13: V('MQRfxfqpEwU', '光源到狹縫有波程差'), OF7: V('xdpqbQu0muo', '指考，單狹縫繞射'),
 };
