@@ -5,7 +5,8 @@ import { load, save, lecState, setLec, addMas } from './engine/storage.js';
 import { reviewMd } from './engine/exportReviewMd.js';
 import { lectures, drills, lectureUnits, drillUnits } from './data/curriculum.js';
 import { exams } from './data/exams/index.js';
-import { card, opts, feedback, recap, reviewOne, btn, esc } from './components/quiz.js';
+import { card, opts, feedback, recap, reviewOne, btn, esc, bag } from './components/quiz.js';
+import { mount } from './components/anim.js';
 import * as P from './components/pages.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x]));
@@ -107,6 +108,7 @@ const act = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  if (b.dataset.a === 'anim') return mount(b.parentElement, bag[b.dataset.v]);
   const { a, v } = b.dataset; if (act[a](v)) return;
   save('lj-set2', S.set); draw(); document.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true });
 });

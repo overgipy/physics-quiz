@@ -10,6 +10,7 @@ src/
   App.js                     狀態與流程
   styles.css
   data/
+    videos.js                講義 QR code 對應的講解影片（題號 → 連結）
     curriculum.js            冊別、章節登記（新增章節從這裡開始）
     lectures/ch4.js, ch5.js  模式一：講義範例，每節一個 unit
     drills/newton-A～E.js    模式二：原有 86 種變化題
@@ -36,6 +37,11 @@ test/                        驗算與匯出
 - 考卷：在 `exams/index.js` 加一筆，用 `ids` 指定題型或用 `pick` 依條件抽題。
 
 `v` 放驗算要用的數值，並在 `test/` 補上獨立算法。
+
+## 詳解動畫與影片
+
+- 影片：在 `src/data/videos.js` 加上題號與 YouTube 代碼。
+- 動畫：`src/components/anim.js` 的 `tpl` 是共用樣板，`USE` 指定哪些題號使用、如何代入該題數字。沒列入的題目不會出現「看動畫」。
 
 ## 指令
 
