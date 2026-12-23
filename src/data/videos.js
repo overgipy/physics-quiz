@@ -52,4 +52,6 @@ export const videos = {
   WA2: V('xF9XgrmPuTU', '110 指考，地震波預警時間'), 'w1-1-3': V('nYkj7WcTLFQ', 'y–x 圖轉換成 y–t 圖'), WA5: V('Av8wEhOvVhc', '108 指考，質點的振動位移'), WA9: V('bp7v-vmmUfw', '連續週期波，波長的範圍'), WA11: V('mXc2Iz9oBb0', '學測模擬考，由兩點的振動求波速'), 'w1-2-2': V('nCu0LBB9Bd4', '輕重繩的反射波與透射波'), 'w1-3-4': V('AcHdh66igJs', '駐波的視覺暫留'), WD7: V('urHp-bPfRmM', '水波干涉，波程差的應用'),
   // 光學
   OA5: V('_cwrwLgjgpQ', '折射基礎練習'), OA7: V('DL49QDTuc58', '折射的偏向角'), OB7: V('SUd4sVrk26Y', '薄膜中的全反射'), 'o1-1-6': V('K3q2seCRuYM', '全反射、透光面積'), OC5: V('3Hi2HnEm3LY', '筷子的視深'), OA12: V('8cVRmOFrhlw', '折射、側位移'), 'o1-2-5': V('jjb9QLgn40U', '視深結合透鏡'), OD10: V('om8Uj6DDPNE', '109 指考，手機鏡頭'), OE13: V('MQRfxfqpEwU', '光源到狹縫有波程差'), OF7: V('xdpqbQu0muo', '指考，單狹縫繞射'),
+  // 靜電學
+  SA5: V('5W9ozAxcMcs', '電力與靜力平衡'), SA7: V('fj6rPMiK3v8', '靜電力與封閉三角形'), SA9: V('7_B2diUXSoE', '靜電力與雙星互繞'), SB5: V('ZhZNZmgJKtE', '電力作功與電位能變化'), SC9: V('a-yH8yd_YUU', '電荷軌跡與等位線'), SC8: V('69nCJLGtFO8', '電力線、等位線'), SC10: V('-h1kI_Qt1GA', '電場與簡諧運動'), SD4: V('tW51EBGlmsk', '球殼接地後的電位'), SD5: V('cAQwXxqaij8', '球殼電位討論'), SD7: V('oChZ0TDDAvs', '小球變大球的電場與電位'), SD9: V('4DkYOfjLWjw', '環的電場與電位'), SE1: V('R6hlPG-ykq0', '均強電場中的等加速度'), SE5: V('rH5xgsezEE4', '平行板電場的水平拋射'), SE8: V('L5aTUCKtbTw', '均強電場的靜力平衡、力偶'), SF1: V('89wUa5Dkv6s', '屏蔽效應、感應電場與電位'), SF4: V('dqqYmVwoX-Y', '靜電屏蔽'),
 };
