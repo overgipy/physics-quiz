@@ -14,17 +14,18 @@ export const table = (h, rows) => `<table><thead><tr>${h.map(x => `<th>${x}</th>
 export const distinct = (r, make, key, k) => { const o = []; let i = 0; while (o.length < k && i++ < 300) { const x = make(); if (o.every(y => Math.abs(key(y) - key(x)) > .04 * Math.max(key(x), key(y)))) o.push(x); } return o; };
 export const F = (t, ok, why, ar) => ({ t, ok, why, ar });
 // 變化題的一個子主題
+const mk = q => q.endsWith('（多選）') ? q : q + '（多選）';
 export const section = sec => {
   const items = [], add = (id, _, type, lv, name, sim, make) => items.push({ id, sec, type, lv, name, sim, make });
-  return { items, add, pool: (id, _, name, q, yes, no, why) => add(id, 0, '觀念', 2, name, '', () => ({ kind: 'multi', q: q + '（多選）', yes, no, why })) };
+  return { items, add, pool: (id, _, name, q, yes, no, why) => add(id, 0, '觀念', 2, name, '', () => ({ kind: 'multi', q: mk(q), yes, no, why })) };
 };
 // 講義練習題改編的變化題：ref 為講義出處，供老師審題對照
 export const practice = sec => {
   const items = [], add = (id, ref, type, lv, name, sim, make) => items.push({ id, ref, sec, type, lv, name, sim, make });
-  return { items, add, pool: (id, ref, lv, name, q, yes, no, why, fig, sim = '') => add(id, ref, '觀念', lv, name, sim, () => ({ kind: 'multi', q: q + '（多選）', fig: fig || '', yes, no, why })) };
+  return { items, add, pool: (id, ref, lv, name, q, yes, no, why, fig, sim = '') => add(id, ref, '觀念', lv, name, sim, () => ({ kind: 'multi', q: mk(q), fig: fig || '', yes, no, why })) };
 };
 // 每個敘述隨機取正確或錯誤的版本：rows 為 [正確文字, 錯誤文字, 說明]，至少一項正確；yes/no 皆可為 0 表示固定版本
-export const tf = (r, rows) => { const t = rows.map(([a, b]) => !b ? 1 : !a ? 0 : r.pick([1, 0])); if (!t.includes(1)) t[rows.findIndex(x => x[0])] = 1; return rows.map(([a, b, w], i) => [t[i] ? a : b, t[i], w]); };
+export const tf = (r, rows) => { const t = rows.map(([a, b]) => !b ? 1 : !a ? 0 : r.pick([1, 0])); if (!t.includes(1)) t[rows.findIndex(x => x[0])] = 1; return rows.map(([a, b, w, w0], i) => [t[i] ? a : b, t[i], !t[i] && w0 ? w0 : w]); };   // w0：錯誤版本專用的說明（可省略）
 // 科學記號：sci(1.2e-12)→1.2×10⁻¹²
 export const sci = (x, d = 1) => { let e = Math.floor(Math.log10(x) + 1e-9), m = rd(x / 10 ** e, d); if (+m >= 10) { m = (1).toFixed(d); e++; } return `${+m}×10<sup>${String(e).replace('-', '−')}</sup>`; };
 // 分數與根號的文字：fr(2,3)→2/3；fr(2,3,'π')→2π/3

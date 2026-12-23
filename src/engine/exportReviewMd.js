@@ -8,7 +8,7 @@ const tb = s => s.replace(/<table>.*?<\/table>/g, t => '\n\n' + [...t.matchAll(/
 const alt = s => { const a = (s || '').match(/aria-label="([^"]*)/)?.[1]; if (!a) return a; const l = [...new Set([...s.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(m => m[1].replace(/<[^>]+>/g, '').trim()).filter(Boolean))]; return a.replace(/[。；，]$/, '') + (l.length ? `。圖中文字標示：${l.join('、')}` : ''); };
 const figTb = s => tb([...(s || '').matchAll(/<table>.*?<\/table>/g)].map(m => m[0]).join(''));   // 附圖中的表格
 const one = q => {
-  const fig = q.stem ? q.pfig : q.fig; let f = alt(fig), o = '';
+  const fig = q.part ? q.pfig || (q.stem ? '' : q.fig) : q.fig; let f = alt(fig), o = '';
   if (q.id === 'C2') f = `由左到右三個木塊為 ${q.v.m.join(' kg、')} kg，左邊兩塊之間的繩張力為 T₁，右邊兩塊之間為 T₂，拉力作用在最右側木塊`;
   if (q.id === 'E1') f = '小球在圓的最右側，逆時針運動。甲：圖中向上（切線）；乙：向右（沿半徑向外）；丙：右上方 45°；丁：向下（切線）';
   o += `\n${q.part ? `**第 ${q.part} 小題**　` : ''}【${KIND[q.kind]}】${tb(q.q)}\n` + (f ? `\n（圖：${f}）\n` : '') + figTb(fig) + '\n';
