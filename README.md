@@ -20,6 +20,10 @@ src/
     drills/momentum-P～S.js  模式二：選修物理 II 動量守恆（衝量、守恆、質心、角動量）
     lectures/vol2-ch7.js     模式一：選修物理 II 功與能量
     drills/energy-T～L.js    模式二：選修物理 II 功與能量（作功、功能原理、功率、守恆、圓周、彈簧、引力位能）
+    lectures/vol2-ch8.js     模式一：選修物理 II 碰撞
+    drills/collision-M～O.js 模式二：選修物理 II 碰撞（彈性、動能轉移與彈簧、非彈性）
+    lectures/vol2-ch9.js     模式一：選修物理 II 氣體（理想氣體方程式、氣體動力論）
+    drills/gas-F,I,V.js      模式二：選修物理 II 氣體（方程式、氣室與混合、動力論）
     drills/review-DE.js      模式二：週期運動總複習擴充（D27 起、E36 起）
     exams/index.js           模式三：考卷與專題
   engine/

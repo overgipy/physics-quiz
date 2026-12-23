@@ -40,4 +40,6 @@ export const videos = {
   '7-6-1': V('DSdxQ51dknc', '橢圓軌道的力學能公式'), '7-6-3': V('cD41cMD2Rko', '圓環物體的力學能守恆'), 'L7': V('bMx_cbMQsx8', '萬有引力位能、脫離速率'), 'L8': V('vosBwGtWOa0', '星球表面的脫離速率'),
   '7-6-4': V('cJqcAv7j6rQ', '衛星受摩擦力造成軌道變小'), '7-6-5': V('_HPo8CKjbTM', '改變零位面'), '7-6-6': [V('bCfcAa2-x-M', '發射衛星過程的外力作功'), V('A9Kx9sHNGoc', '移到無窮遠所需的能量（束縛能）', 1)], 'L12': V('64fXxY-5UtE', '104 指考，軌道半徑與能量'),
   'L13': V('w2Ke2QIdaZE', '軌道改變所需要的作功'), '7-6-7': V('v3Y9L0VMHCc', '雙星互繞'), 'L15': V('jJVWtViLgpI', '萬有引力位能、雙星互繞'),
+  M7: V('Un1Xbag7qc4', '查兌克的中子實驗'), M14: V('1zE1w2Ooy5U', '多次碰撞討論'), M17: V('l4sG4cbHJ_I', '109 物理補考單選 16'), M18: V('mo_pcJCjJ_U', '達成二次碰撞的討論'), N4: V('VEKFM7yEU9s', '動撞動、彈簧最大壓縮量與撞後速度'), N5: V('UlFLLgUXLS8', '動撞靜、彈簧緩衝的最大壓縮量'), N7: V('TG5tiRcNREM', '碗內放上靜止的小球、多次碰撞'), O5: V('fNz3sAdULaw', '非彈性碰撞難題（m 遠小於 M）'), O9: V('oAMMu2ocdcw', '105 學測，鐵塊打樁機'), O10: V('oAMMu2ocdcw', '105 學測，鐵塊打樁機'),
+  F8: V('-yFCkoiClyM', '103 指考，氧氣瓶應用、壓力差'), F12: V('cajyAz-rKew', '99 指考，T–x 圖形'), F16: V('oE4jk5LNL7A', '波以耳定律應用難題'), I4: V('xQapTJXNsw4', '兩氣室的比較、混合、分壓'), V16: V('HNdb3ouptvE', '單位面積單位時間的碰撞分子數'), '9-2-9': V('GhgBAK7Ev3Q', '密度與溫度倒數圖'), I10: V('0LrmK2WaJsY', '112 學測，汽缸難題'),
 };
