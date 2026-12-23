@@ -4,7 +4,7 @@ export const rank = q => q.opts.map((o, i) => i).sort((a, b) => q.opts[b].key - 
 export const isSet = q => q.kind === 'multi' || q.kind === 'force';
 export const judge = (q, sel) => {
   if (!ready(q, sel)) return { ok: false, why: '' };
-  if (q.kind === 'fill') { const x = parseFloat(String(sel).replace(/[，,\s]/g, '')); return { ok: near(x, q.ans), why: q.miss.find(m => near(x, m[0]))?.[1] || '' }; }
+  if (q.kind === 'fill') { const x = parseFloat(String(sel).replace(/[，,\s]/g, '')); return { ok: near(x, q.ans, q.dp), why: q.miss.find(m => near(x, m[0], q.dp))?.[1] || '' }; }
   if (isSet(q)) return { ok: q.opts.every((o, i) => !!o.ok === sel.includes(i)), why: '' };
   if (q.kind === 'order') return { ok: rank(q).every((x, i) => x === sel[i]), why: '' };
   return { ok: !!q.opts[sel].ok, why: q.opts[sel].why };

@@ -2,6 +2,7 @@
 import { make, KIND } from './generator.js';
 import { rank } from './evaluator.js';
 const LV = { 1: '基礎', 2: '進階' }, L = 'ABCDE';
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', plain = s => s.replace(/<sup>(.*?)<\/sup>/g, (_, x) => /^[\d−]+$/.test(x) ? [...x].map(c => c === '−' ? '⁻' : SUP[c]).join('') : `^(${x})`).replace(/<sub>(.*?)<\/sub>/g, '_$1');
 const tb = s => s.replace(/<table>.*?<\/table>/g, t => '\n\n' + [...t.matchAll(/<tr>(.*?)<\/tr>/g)].map((m, i) => { const x = [...m[1].matchAll(/<t[hd]>(.*?)<\/t[hd]>/g)].map(y => y[1]); return `| ${x.join(' | ')} |` + (i ? '' : '\n|' + x.map(() => ' --- |').join('')); }).join('\n') + '\n\n').replace(/<\/?b>/g, '**').replace(/<sub>(.*?)<\/sub>/g, '_$1');
 const alt = s => (s || '').match(/aria-label="([^"]*)/)?.[1];
 const one = q => {
@@ -9,7 +10,7 @@ const one = q => {
   if (q.id === 'C2') f = `由左到右三個木塊為 ${q.v.m.join(' kg、')} kg，左邊兩塊之間的繩張力為 T₁，右邊兩塊之間為 T₂，拉力作用在最右側木塊`;
   if (q.id === 'E1') f = '小球在圓的最右側，逆時針運動。甲：圖中向上（切線）；乙：向右（沿半徑向外）；丙：右上方 45°；丁：向下（切線）';
   o += `\n${q.part ? `**第 ${q.part} 小題**　` : ''}【${KIND[q.kind]}】${tb(q.q)}\n` + (f ? `\n（圖：${f}）\n` : '') + '\n';
-  if (q.kind === 'fill') o += `正解：${+q.ans.toFixed(2)} ${q.u}\n\n` + q.miss.map(m => `- 常見錯誤 ${+m[0].toFixed(2)}：${m[1]}`).join('\n') + '\n';
+  if (q.kind === 'fill') o += `正解：${+q.ans.toFixed(q.dp || 2)} ${q.u}\n\n` + q.miss.map(m => `- 常見錯誤 ${+m[0].toFixed(q.dp || 2)}：${m[1]}`).join('\n') + '\n';
   else if (q.kind === 'order') o += q.opts.map((x, i) => `- ${L[i]}. ${x.t}`).join('\n') + `\n\n正解順序：${rank(q).map(i => L[i]).join('→')}\n`;
   else o += q.opts.map((x, i) => `- ${q.kind === 'step' ? '步驟 ' + (i + 1) : L[i]}. ${q.kind === 'pic' ? '（圖形：' + alt(x.t) + '）' : tb(x.t).trim()}${x.ok ? '　【正解】' : ''}${x.why ? '　說明：' + x.why : ''}`).join('\n') + '\n';
   return o + `\n原理：${tb(q.why[0])}\n\n推理：${tb(q.why[1])}\n`;
@@ -41,5 +42,5 @@ export const reviewMd = (title, items, lecture) => {
       o += qs.map(one).join('');
     }
   }
-  return o;
+  return plain(o);
 };

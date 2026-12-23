@@ -55,8 +55,8 @@ for (const it of lectures) for (let s = 0; s <= N; s++) {
     if (/NaN|undefined|Infinity|null|\[object/.test(txt)) return E('格式 ' + txt.match(/.{20}(NaN|undefined|Infinity|null|\[object)/)?.[0], q);
     if (q.opts && new Set(q.opts.map(o => o.t)).size !== q.opts.length) return E('重複選項', q);
     if (['one', 'pic'].includes(q.kind) && (q.opts.length !== 4 || q.opts.filter(o => o.ok).length !== 1 || q.opts.some(o => !o.ok && !o.why))) return E('選項', q);
-    if (q.kind === 'fill' && (q.miss.some(m => judge(q, String(m[0])).ok || !m[1]) || !judge(q, String(+q.ans.toFixed(2))).ok || !q.miss.length)) return E('填充', q);
-    if (q.kind === 'fill' && q.miss.some((m, a) => q.miss.some((k, b) => b < a && near(m[0], k[0])))) return E('常見錯誤重複', q);
+    if (q.kind === 'fill' && (q.miss.some(m => judge(q, String(m[0])).ok || !m[1]) || !judge(q, String(+q.ans.toFixed(q.dp || 2))).ok || !q.miss.length)) return E('填充', q);
+    if (q.kind === 'fill' && q.miss.some((m, a) => q.miss.some((k, b) => b < a && near(m[0], k[0], q.dp)))) return E('常見錯誤重複', q);
     const right = q.kind === 'fill' ? q.ans : q.kind === 'one' ? q.opts.find(o => o.ok).t : null, f = K[it.id];
     if (q.v && f && (q.kind === 'fill' || q.v.c || right) && !['5-1-5', '5-1-9'].includes(it.id)) {
       const want = f(q.v), got = typeof right === 'string' ? val(right) : right; num++; checked.add(it.id + '/' + q.part);

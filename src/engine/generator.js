@@ -31,13 +31,13 @@ export const rng = seed => { let a = seed >>> 0; const f = () => { a = a + 0x6D2
 export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 // 不同算法得到同一個錯誤數值時（以判分容許誤差為準）合併說明，避免只顯示其中一條
-export const near = (a, b) => Math.abs(a - b) <= Math.max(.0051, .01 * Math.abs(b));
-const merge = l => l.reduce((o, [x, w]) => { const h = o.find(m => near(x, m[0]) || near(m[0], x)); if (!h) o.push([x, w]); else if (!h[1].includes(w)) h[1] += '也可能是：' + w; return o; }, []);
+export const near = (a, b, dp = 2) => Math.abs(a - b) <= Math.max(.51 * 10 ** -dp, .01 * Math.abs(b));
+const merge = (l, dp) => l.reduce((o, [x, w]) => { const h = o.find(m => near(x, m[0], dp) || near(m[0], x, dp)); if (!h) o.push([x, w]); else if (!h[1].includes(w)) h[1] += '也可能是：' + w; return o; }, []);
 
 // 把題庫寫法整理成統一格式；無法成題時回傳 null，由 make 換一組數字
 const build = (o, r, asFill) => {
   const q = { kind: o.kind || (o.pic ? 'pic' : 'one'), q: o.q, fig: o.fig || '', why: o.why, ans: o.ans, u: o.u || '', v: o.v };
-  if (q.kind === 'fill') { if (!(o.ans > 0)) return null; q.miss = merge(o.miss.filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans && Math.abs(m[0] - o.ans) > .011)); return q; }
+  if (q.kind === 'fill') { if (!(o.ans > 0)) return null; q.dp = /小數第三位/.test(o.q) ? 3 : 2; q.miss = merge(o.miss.filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans && Math.abs(m[0] - o.ans) > 1.1 * 10 ** -q.dp), q.dp); return q; }
   // fix：講義原題的選項，原順序呈現；重練時洗牌
   if (q.kind === 'multi' && o.fix) { q.opts = o.fix.map(x => ({ t: x[0], ok: !!x[1], why: x[2] })); if (!q.opts.some(x => x.ok)) return null; if (!r.first) q.opts = r.mix(q.opts); return q; }
   if (q.kind === 'multi') { const k = r.int(2, Math.min(3, o.yes.length)); q.opts = r.mix([...r.mix(o.yes).slice(0, k).map(x => ({ t: x[0], why: x[1], ok: true })), ...r.mix(o.no).slice(0, 5 - k).map(x => ({ t: x[0], why: x[1] }))]); return q; }
