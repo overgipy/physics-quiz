@@ -12,7 +12,7 @@ const one = q => {
   if (q.kind === 'fill') o += `正解：${+q.ans.toFixed(2)} ${q.u}\n\n` + q.miss.map(m => `- 常見錯誤 ${+m[0].toFixed(2)}：${m[1]}`).join('\n') + '\n';
   else if (q.kind === 'order') o += q.opts.map((x, i) => `- ${L[i]}. ${x.t}`).join('\n') + `\n\n正解順序：${rank(q).map(i => L[i]).join('→')}\n`;
   else o += q.opts.map((x, i) => `- ${q.kind === 'step' ? '步驟 ' + (i + 1) : L[i]}. ${q.kind === 'pic' ? '（圖形：' + alt(x.t) + '）' : tb(x.t).trim()}${x.ok ? '　【正解】' : ''}${x.why ? '　說明：' + x.why : ''}`).join('\n') + '\n';
-  return o + `\n原理：${q.why[0]}\n\n推理：${tb(q.why[1])}\n`;
+  return o + `\n原理：${tb(q.why[0])}\n\n推理：${tb(q.why[1])}\n`;
 };
 export const reviewMd = (title, items, lecture) => {
   let o = `# 李捷物理題庫 審題稿：${title}
