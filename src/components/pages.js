@@ -22,7 +22,8 @@ const ST = { '': ['未作答', ''], redo: ['待重練', 'redo'], ok: ['已精熟
 export const lecture = S => {
   const u = lectureUnits.find(x => x.id === S.unit) || lectureUnits[0];
   return `<div class="hd"><h1>講義範例重練</h1><p class="dim">第一次用講義原題。答錯會標成「待重練」，下次換數字，答對才算「已精熟」。</p></div>
-  <div class="row tabs">${lectureUnits.map(x => btn('unit', x.id, `${x.title}<small>${x.book}・${cnt(x.items, okL)}/${x.items.length}</small>`, x === u)).join('')}</div>
+  <div class="row bk">${[...new Set(lectureUnits.map(x => x.book))].map(b => btn('bk', b, b, b === u.book)).join('')}</div>
+  <div class="row tabs">${lectureUnits.filter(x => x.book === u.book).map(x => btn('unit', x.id, `${x.title}<small>已精熟 ${cnt(x.items, okL)}/${x.items.length}</small>`, x === u)).join('')}</div>
   ${u.secs.map(s => { const l = u.items.filter(x => x.sec === s), a = cnt(l, okL), rest = l.length - a, id = l[0].id, open = S.open === undefined ? s === u.secs.find(z => u.items.some(x => x.sec === z && !okL(x))) : S.open.includes(id); return `<details class="sec" data-sec="${id}" ${open ? 'open' : ''}><summary><span>${s}</span><span class="num">${a}/${l.length}</span></summary>${meter(a, l.length)}
     ${rest ? btn('lecrun', id, `依序作答未精熟的 ${rest} 個範例`, undefined, 'go slim') : '<p class="dim">這一節的範例都已精熟。</p>'}
     <ul class="ex">${l.map(x => { const [t, c] = ST[lecState(x.id)]; return `<li><button data-a="lecone" data-v="${x.id}"><span><b>${x.src.split(' ').slice(1).join(' ')}</b>　${x.name}</span><em class="${c}">${t}</em></button></li>`; }).join('')}</ul></details>`; }).join('')}`;
@@ -32,7 +33,8 @@ export const drillPool = set => drills.filter(x => set.lv.includes(x.lv) && set.
 export const drill = S => {
   const s = S.set, p = drillPool(s), hist = load('lj-hist', []);
   return `<div class="hd"><h1>變化題反覆訓練</h1><p class="dim">同一題型連對 ${MASTER} 次算熟練，答錯就重新累計。</p></div>
-  ${drillUnits.map(u => `<section class="f"><h2>${u.book}　${u.title}</h2><div class="secs">${u.secs.map(x => { const l = u.items.filter(t => t.sec === x); return btn('sec', x, `<span>${x}</span><span class="dim num">熟練 ${cnt(l, okM)}/${l.length}</span>`, s.sec.includes(x)); }).join('')}</div></section>`).join('')}
+  <section class="f"><h2>單元</h2><div class="row">${btn('allsec', 1, '全選')}${btn('allsec', 0, '全部取消')}</div>
+  ${[...new Set(drillUnits.map(u => u.book))].map(b => `<h3 class="bkh">${b}</h3>${drillUnits.filter(u => u.book === b).map(u => { const k = cnt(u.secs, x => s.sec.includes(x)), open = (S.uo || []).includes(u.id); return `<details class="un" data-u="${u.id}" ${open ? 'open' : ''}><summary><span>${u.title}</span><span class="num ${k ? 'on' : ''}">${k ? `已選 ${k}/${u.secs.length}` : '未選'}</span></summary><div class="secs">${btn('onlyu', u.id, `只練「${u.title}」`)}${u.secs.map(x => { const l = u.items.filter(t => t.sec === x); return btn('sec', x, `<span>${x}</span><span class="dim num">熟練 ${cnt(l, okM)}/${l.length}</span>`, s.sec.includes(x)); }).join('')}</div></details>`; }).join('')}`).join('')}</section>
   <section class="f"><h2>題目類型</h2><div class="row">${TY.map(x => btn('ty', x, x, s.ty.includes(x))).join('')}</div></section>
   <section class="f"><h2>難度</h2><div class="row">${[1, 2].map(x => btn('lv', x, LV[x], s.lv.includes(x))).join('')}</div></section>
   <section class="f"><h2>範圍</h2><div class="row">${btn('weak', 0, '全部題型', !s.weak)}${btn('weak', 1, '只練還沒熟練的', !!s.weak)}</div></section>

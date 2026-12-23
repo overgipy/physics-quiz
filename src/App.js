@@ -105,6 +105,8 @@ const act = {
   lecone: v => { begin('lec', lecQs([v])); return 1; },
   lecrun: v => { const s = byId[v].sec; begin('lec', lecQs(lectures.filter(x => x.sec === s && lecState(x.id) !== 'ok').map(x => x.id))); return 1; },
   lecredo: () => { begin('lec', lecQs([...new Set(S.run.qs.map(q => q.id))].filter(id => lecState(id) !== 'ok'))); return 1; },
+  bk: v => { S.unit = lectureUnits.find(u => u.book === v).id; S.open = undefined; },
+  allsec: v => { S.set.sec = +v ? [...allSecs] : []; }, onlyu: v => { S.set.sec = [...drillUnits.find(u => u.id === v).secs]; },
   sec: v => tog('sec', v), ty: v => tog('ty', v), lv: v => tog('lv', +v), n: v => { S.set.n = +v; }, weak: v => { S.set.weak = +v; }, 
   exu: v => { const a = S.ex.u; S.ex.u = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; save('lj-exam', S.ex); }, exall: v => { S.ex.u = +v ? drillUnits.map(u => u.id) : []; save('lj-exam', S.ex); },
   exn: v => { S.ex.n = +v; save('lj-exam', S.ex); }, exm: v => { S.ex.m = v; save('lj-exam', S.ex); }, ext: v => { S.ex.t = +v; save('lj-exam', S.ex); },
@@ -132,6 +134,7 @@ document.addEventListener('click', e => {
   if (b.dataset.a === 'anim') return mount(b.parentElement, bag[b.dataset.v]);
   const { a, v } = b.dataset; if (act[a](v)) return;
   save('lj-set2', S.set); draw(); document.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true });
+document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view === 'drill') S.uo = [...document.querySelectorAll('details.un[open]')].map(d => d.dataset.u); }, true);
 });
 document.addEventListener('toggle', e => { if (e.target.dataset?.sec && S.view === 'lec') S.open = [...document.querySelectorAll('details.sec[open]')].map(d => d.dataset.sec); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fillin' && $('#chk') && !$('#chk').disabled) act.check(); });

@@ -52,6 +52,11 @@ import v2ch7 from './lectures/vol2-ch7.js';
 import v2ch8 from './lectures/vol2-ch8.js';
 import v2ch9 from './lectures/vol2-ch9.js';
 
+import w1 from './lectures/vol3-ch1.js';
+import WA from './drills/wave-WA.js';
+import WB from './drills/wave-WB.js';
+import WC from './drills/wave-WC.js';
+import WD from './drills/wave-WD.js';
 const secs = items => [...new Set(items.map(x => x.sec))];
 // 模式一：講義範例（以講義單元分類）
 export const lectureUnits = [
@@ -65,10 +70,11 @@ export const lectureUnits = [
   { id: 'phy2-ch7', book: '選修物理 II', title: '功與能量', items: v2ch7, secs: secs(v2ch7) },
   { id: 'phy2-ch8', book: '選修物理 II', title: '碰撞', items: v2ch8, secs: secs(v2ch8) },
   { id: 'phy2-ch9', book: '選修物理 II', title: '氣體', items: v2ch9, secs: secs(v2ch9) },
+  { id: 'phy3-ch1', book: '選修物理 III', title: '波動與聲波', items: w1, secs: secs(w1) },
 ];
 // 模式二：變化題
 const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...D2, ...E, ...PE, ...E2], gravity = [...H, ...J, ...K], momentum = [...P, ...Q, ...R, ...S], energy = [...ET, ...EU, ...EW, ...EX, ...EY, ...EZ, ...EL], collision = [...CM, ...CN, ...CO], gas = [...GF, ...GI, ...GV];
-const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG], statics = [...KH, ...KI, ...KJ, ...KK];
+const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG], statics = [...KH, ...KI, ...KJ, ...KK], wave = [...WA, ...WB, ...WC, ...WD];
 export const drillUnits = [
   { id: 'phy1-linear', book: '選修物理 I', title: '直線運動', items: linear, secs: secs(linear) },
   { id: 'phy1-planar', book: '選修物理 I', title: '平面運動', items: planar, secs: secs(planar) },
@@ -79,6 +85,7 @@ export const drillUnits = [
   { id: 'phy2-energy', book: '選修物理 II', title: '功與能量', items: energy, secs: secs(energy) },
   { id: 'phy2-collision', book: '選修物理 II', title: '碰撞', items: collision, secs: secs(collision) },
   { id: 'phy2-gas', book: '選修物理 II', title: '氣體', items: gas, secs: secs(gas) },
+  { id: 'phy3-wave', book: '選修物理 III', title: '波動與聲波', items: wave, secs: secs(wave) },
 ];
 export const drills = drillUnits.flatMap(u => u.items), lectures = lectureUnits.flatMap(u => u.items);
 export const SIM = { base: 'https://overgipy.github.io/GP-Physics/', name: { 'newton-second-law': '牛頓第二定律實驗', elevator: '電梯中的視重', friction: '摩擦係數的測定', atwood: '阿特午機與連體運動', oscillation: '彈簧振子與單擺', 'conical-pendulum': '錐動擺', 'force-table': '三力平衡：力桌實驗' } };

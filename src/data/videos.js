@@ -48,4 +48,6 @@ export const videos = {
   KE9: V('ZQAbT-sdgN0', '平面運動的平均加速度'), KE10: V('ZQAbT-sdgN0?t=177', '平面運動的平均加速度'), KE12: V('6iylsSgnAGo', '平面運動函數微分'), 'k2-1-6': V('gQiT5XP7mho', '在樓梯上平拋'), KF12: V('9Xgatl743y0', '射飛鏢'), 'k2-2-1': V('14H1mNIXdnA', '斜向拋射利用 y 向解題'), KG7: V('H1ScPMSEkJE', '109 指考，投籃'), 'k2-2-10': V('i00I4rF65nk', '斜面上斜拋'),
   // 靜力平衡、不確定度（p.20～47 的 12 個 QR code 影片已無法觀看，不列入）
   'k3-0-3': V('InWB-mFFOE0', '111 分科，不確定度'), KH9: V('0EJotgH6mTc', '112 分科，不確定度'), KH11: V('7_TRKc8Y5Xw', '聲波速度的因次考題'),
+  // 波動與聲波
+  WA2: V('xF9XgrmPuTU', '110 指考，地震波預警時間'), 'w1-1-3': V('nYkj7WcTLFQ', 'y–x 圖轉換成 y–t 圖'), WA5: V('Av8wEhOvVhc', '108 指考，質點的振動位移'), WA9: V('bp7v-vmmUfw', '連續週期波，波長的範圍'), WA11: V('mXc2Iz9oBb0', '學測模擬考，由兩點的振動求波速'), 'w1-2-2': V('nCu0LBB9Bd4', '輕重繩的反射波與透射波'), 'w1-3-4': V('AcHdh66igJs', '駐波的視覺暫留'), WD7: V('urHp-bPfRmM', '水波干涉，波程差的應用'),
 };
