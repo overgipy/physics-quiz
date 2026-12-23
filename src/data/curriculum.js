@@ -13,9 +13,14 @@ import { D2, E2 } from './drills/review-DE.js';
 import H from './drills/gravity-H.js';
 import J from './drills/gravity-J.js';
 import K from './drills/gravity-K.js';
+import P from './drills/momentum-P.js';
+import Q from './drills/momentum-Q.js';
+import R from './drills/momentum-R.js';
+import S from './drills/momentum-S.js';
 import ch4 from './lectures/ch4.js';
 import ch5 from './lectures/ch5.js';
 import ch6 from './lectures/ch6.js';
+import v2ch1 from './lectures/vol2-ch1.js';
 
 const secs = items => [...new Set(items.map(x => x.sec))];
 // 模式一：講義範例（以講義單元分類）
@@ -23,12 +28,14 @@ export const lectureUnits = [
   { id: 'phy1-ch4', book: '選修物理 I', title: '牛頓運動定律', items: ch4, secs: secs(ch4) },
   { id: 'phy1-ch5', book: '選修物理 I', title: '週期運動', items: ch5, secs: secs(ch5) },
   { id: 'phy1-ch6', book: '選修物理 I', title: '萬有引力', items: ch6, secs: secs(ch6) },
+  { id: 'phy2-ch1', book: '選修物理 II', title: '動量守恆', items: v2ch1, secs: secs(v2ch1) },
 ];
 // 模式二：變化題
-const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...D2, ...E, ...PE, ...E2], gravity = [...H, ...J, ...K];
+const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...D2, ...E, ...PE, ...E2], gravity = [...H, ...J, ...K], momentum = [...P, ...Q, ...R, ...S];
 export const drillUnits = [
   { id: 'phy1-newton', book: '選修物理 I', title: '牛頓運動定律及應用', items: newton, secs: secs(newton) },
   { id: 'phy1-gravity', book: '選修物理 I', title: '萬有引力', items: gravity, secs: secs(gravity) },
+  { id: 'phy2-momentum', book: '選修物理 II', title: '動量守恆', items: momentum, secs: secs(momentum) },
 ];
 export const drills = drillUnits.flatMap(u => u.items), lectures = lectureUnits.flatMap(u => u.items);
 export const SIM = { base: 'https://overgipy.github.io/GP-Physics/', name: { 'newton-second-law': '牛頓第二定律實驗', elevator: '電梯中的視重', friction: '摩擦係數的測定', atwood: '阿特午機與連體運動', oscillation: '彈簧振子與單擺', 'conical-pendulum': '錐動擺', 'force-table': '三力平衡：力桌實驗' } };

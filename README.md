@@ -16,6 +16,8 @@ src/
     drills/newton-A～E.js    模式二：原有 86 種變化題
     drills/practice-A～E.js  模式二：講義練習改編的 78 種變化題（ref 為講義出處）
     drills/gravity-H,J,K.js  模式二：萬有引力（克卜勒、重力場、衛星與雙星）
+    lectures/vol2-ch1.js     模式一：選修物理 II 動量守恆
+    drills/momentum-P～S.js  模式二：選修物理 II 動量守恆（衝量、守恆、質心、角動量）
     drills/review-DE.js      模式二：週期運動總複習擴充（D27 起、E36 起）
     exams/index.js           模式三：考卷與專題
   engine/

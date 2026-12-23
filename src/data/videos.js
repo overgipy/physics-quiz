@@ -10,5 +10,15 @@ export const videos = {
   '6-2-5': V('Rs0AtRgngdE', '萬有引力 SHM'), '6-2-6': V('vItA2awvpx0', '質點與圓環間的萬有引力'), '6-2-8': V('ObTH7lRYat4', '挖洞類型的萬有引力'), '6-2-12': [V('XNv6aZvqRao', '赤道與北極的視重差距'), V('DRFeX4MkU2w', '轉速多快會在赤道失重')], '6-3-1': V('VBeSm6wGjf4', '人造衛星公式推導', 1),
   H14: V('ZaU86-9X3sc', '衛星相遇、會衝問題'), H15: V('8iNdEHisA5I', '克卜勒第二、橢圓軌道的比較'), J3: V('v7da5eX-K0s', '克卜勒第三與萬有引力的關係'), J7: V('IKIy7JDelt8', '挖洞的萬有引力'), J14: V('wlFyMtKJEik', '對稱型的向量合成'), K5: V('EN1NgSjZx2o', '人造衛星的面積速率'), K8: V('0FLwuevImVI', '雙星互繞'), K13: V('PATzBbpA1p0', '中心物不同的克卜勒第三'),
   D17: V('epal4LUavJs', 'x＝R cos 函數'), D23: V('gKZT1zNQmeU', '地震最大加速度'), D28: V('IaHEAD9b_SM', 'x＝R sin 函數'), D32: V('Chnc31rISVk', '簡諧運動指考考古'), D35: V('mgw_H_8xxJA', '彈簧單擺的週期比較'), '5-2-9': V('RUnA7lrMCnk', '連接體的最大振幅'), E15: V('MUr2XMGCetA', '拱橋、飛離路面'), E18: V('9dGdxNCBRg0', '圓盤旋轉、誰先滑動'), E39: V('aVFVHXPDXEA', '赤道北極的視重'), E43: V('boc-Uk9UMQM', '碗內的水平圓周'),
+  // 選修物理 II 動量守恆
+  '1-1-1': V('bvlvVea3ZXs', '斜向拋射，用向量作圖求動量變化'), '1-1-2': V('__WgKxAdQbE', '打棒球的平均力計算'), '1-1-3': V('pg5WGhLxQoA', '等速度拉繩的平均力計算'), '1-1-4': [V('Sc8DJDx2AVA', '變力用 F–t 圖面積'), V('FuG1JU79ST4', '動量函數求平均力、瞬時力')],
+  '1-1-5': V('UGJaXkPD2-E', '斷繩問題（衝量的分配）'), '1-1-6': V('0igbSmTOEKM', '多力作用下，只求某力的衝量'), '1-2-2': V('94HqTCpS5cs', '傳接球 2024 次'), '1-2-4': V('AE0lDmTGQAA', '子彈與鳥合體作斜拋'),
+  '1-2-5': V('5q-U9k0GA0Y', '動量守恆：相對運動'), '1-2-6': V('bp9ppLBnyuk', '兩人互相丟球'), '1-2-7': V('H7qIYo9bBWA', '丙沿原路徑返回'), '1-2-8': V('7sov2Yjpg-w', '最高點爆炸求著地動量'),
+  '1-2-9': V('n-CKVD8Ir8I', '圓板重心公式'), '1-2-10': [V('M3b07ZJgfRg', '雙質點'), V('5lHJAOAgtx0', '挖洞類型：雙質點')], '1-2-11': V('pYcDh3EJPY8', '懸吊法'), '1-2-14': V('mcO0iQ3qkYE', '定滑輪的質心加速度'),
+  '1-2-15': V('ZAj4d1IlERk', '系統所受外力'), '1-2-17': V('P3u69jdC0WI', '斜拋中途爆炸'), '1-2-18': V('aSOjY1vPCRc', '質心位置固定不動'), '1-3-1': V('JHZKgFm19jc', '角動量的座標計算'),
+  '1-3-2': V('0IEknAheMrg', '錐動擺角動量計算'), '1-3-4': V('BHLeJ9NWrIs', '雙星互繞型、桿子連接兩個質點'), '1-3-5': V('_MnxEyjGQf8', '鉛直圓周'), '1-3-6': V('qKgfl5_iSnQ', '98 指考、角動量時變率'),
+  '1-3-8': V('se23DFiEV00', '角動量守恆、半徑改變的圓周運動'), P1: V('E3p2Hx_jJxU', '結合水平拋射，球撞牆壁反彈'), P7: V('IdUy96DmgfQ', '平拋斜拋平均力'), P9: V('2HdxpeYB-2A', '水對水管之作用力'),
+  P14: V('SsIQg8Ulolw', 'F＝kt，變力作用練習題'), P16: V('XSl0kENXZIM', '平拋過程動量量值對時間關係圖'), P20: V('Jr3CBz5wE0s', '圓周運動向心力造成的衝量'), R11: V('AozD5F1lisY', '碎片著地時，另一碎片離地高度'),
+  R13: V('UQUt0iyYcww', '木棒落在光滑地面上，質心軌跡'), R17: V('fLfTJlLbqI0', '兩人在車上互換位置'), S5: V('ERqzGnGA70Q', '角動量練習題'), S9: V('WqI44g96JDk', '99 指考、等速率圓周運動、角動量時變率'),
   A11: V('n3iOMufG-ho', '牛頓運動定律', 1), A29: V('R02Z5rbl5yc', '空氣阻力'), A41: V('H2UZ6iQa51w', '馬車問題'), E3: V('d5E4aQISc0s', '水平路面的騎車轉彎', 1), E4: V('hgA424-CzXg', '錐動擺分析', 1), E14: V('l21o6Biq7E4', '斜面的轉彎問題', 1), E34: V('xFO8t-CzUzk', '開車轉彎'),
 };
