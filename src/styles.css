@@ -77,3 +77,4 @@ dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);bord
 sub{font-size:.7em;line-height:0}
 .an{margin-top:16px;font-family:"Noto Sans TC",sans-serif}.an>button{border-color:var(--c);color:var(--c)}
 .say{font-size:16px;min-height:3.3em;margin-top:10px}.ctl{display:flex;align-items:center;gap:10px;margin-top:4px}.ctl button{min-width:76px}.ctl input{flex:1;accent-color:var(--c);height:32px}.ctl span{font-size:14px;color:var(--dim);min-width:4.5em;text-align:right}
+.pb.lo i{background:var(--y)}.pb.lo .num{color:var(--y)}

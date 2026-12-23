@@ -29,6 +29,7 @@ src/
   engine/
     generator.js             亂數、出題、選項去重
     evaluator.js             各題型判分
+    paper.js                 模考組卷與計分（單元平均、難度配比、多選部分給分）
     storage.js               localStorage 紀錄
     exportReviewMd.js        匯出審題稿
   components/                選單、作答、插圖
@@ -44,6 +45,7 @@ test/                        驗算與匯出
 - 講義範例（頁碼只供內部對照，畫面不顯示）：`u.add(範例號, 頁碼, 類型, 名稱, make)`，以 `r.first` 分辨講義原題與換數字版。
 - 變化題：`add(編號, 0, 類型, 難度, 名稱, 模擬實驗, make)`。編號請勿更動，學生的熟練度紀錄以它為準。
 - 講義練習改編的變化題：寫在 `drills/practice-*.js`，第二個參數是講義出處，審題模式會顯示。
+- 模考專區目前隱藏：老師預覽用網址加 `#exam`；要開放時把 `exams/index.js` 的 `EXAM_OPEN` 改成 true。
 - 考卷：在 `exams/index.js` 加一筆，用 `ids` 指定題型或用 `pick` 依條件抽題。
 
 `v` 放驗算要用的數值，並在 `test/` 補上獨立算法。

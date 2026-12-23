@@ -2,6 +2,7 @@
 import { make, draw as pick, newSeed } from './engine/generator.js';
 import { judge, ready, blank } from './engine/evaluator.js';
 import { load, save, lecState, setLec, addMas } from './engine/storage.js';
+import { buildPaper, score, credit } from './engine/paper.js';
 import { reviewMd } from './engine/exportReviewMd.js';
 import { lectures, drills, lectureUnits, drillUnits } from './data/curriculum.js';
 import { exams } from './data/exams/index.js';
@@ -11,9 +12,11 @@ import * as P from './components/pages.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x]));
 const allSecs = drillUnits.flatMap(u => u.secs);
-let S = { view: 'home', unit: lectureUnits[0].id, timed: true, set: Object.assign({ lv: [1, 2], ty: [...P.TY], sec: [...allSecs], n: 10, weak: 0 }, load('lj-set2', {})), run: null, rv: 0, rs: 'drill', rq: null };
+let S = { view: 'home', unit: lectureUnits[0].id, set: Object.assign({ lv: [1, 2], ty: [...P.TY], sec: [...allSecs], n: 10, weak: 0 }, load('lj-set2', {})), run: null, rv: 0, rs: 'drill', rq: null };
 // 新上架的子主題：回訪的學生也自動勾選
 S.set.sec = [...new Set([...S.set.sec, ...allSecs.filter(x => !(S.set.known || (load('lj-set2', 0) ? drillUnits[0].secs : allSecs)).includes(x))])]; S.set.known = [...allSecs];
+S.ex = Object.assign({ u: drillUnits.map(u => u.id), n: 20, m: 'even', t: 3 }, load('lj-exam', {})); S.ex.u = S.ex.u.filter(x => drillUnits.some(u => u.id === x));
+const unitOf = Object.fromEntries(drillUnits.flatMap(u => u.items.map(x => [x.id, u]))), WEAK = 60;
 let notes = load('lj-review', {}), tick = 0;
 const cur = () => S.run.qs[S.run.i], pool = () => S.rs === 'lec' ? lectures : S.rs === 'pr' ? drills.filter(x => x.ref) : drills;
 
@@ -25,6 +28,16 @@ const quiz = () => {
     <details class="grid" ${S.gridOpen ? 'open' : ''}><summary>題號總覽（已答 ${r.qs.filter((x, i) => ready(x, r.sel[i])).length}/${r.qs.length}）</summary><div>${r.qs.map((x, i) => btn('jump', i, i + 1, i === r.i, ready(x, r.sel[i]) ? 'has' : '')).join('')}</div>${btn('submit', '', '交卷')}</details></div></div>`;
   return `<div class="split"><div>${card(q, sel, done)}</div><div>${opts(q, sel, done)}${done ? feedback(q, sel) + `<button class="go" data-a="next">${r.i + 1 < r.qs.length ? (r.mode === 'lec' && q.part === q.of || r.mode === 'lec' && !q.part ? '下一個範例' : '下一題') : '看結果'}</button>` : `<button class="go" id="chk" data-a="check" ${ready(q, sel) ? '' : 'disabled'}>確認答案</button>`}</div></div>`;
 };
+// 模考成績單：總分、各單元得分、弱點子主題、逐題解析
+const examEnd = (r, all, oks, k, n) => {
+  const pt = l => Math.round(l.reduce((s, x) => s + credit(x[0], x[1]), 0) / l.length * 100), bar = (t, l) => { const p = pt(l); return `<div class="pb${p < WEAK ? ' lo' : ''}"><span>${t}</span><div><i style="width:${p}%"></i></div><span class="num">${p}%</span></div>`; };
+  const us = drillUnits.map(u => [u, all.filter(x => unitOf[x[0].id] === u)]).filter(x => x[1].length), secs = [...new Set(r.qs.map(q => q.sec))].map(s => [s, all.filter(x => x[0].sec === s)]), weak = secs.filter(x => pt(x[1]) < WEAK).sort((a, b) => pt(a[1]) - pt(b[1])), blankN = r.qs.filter((q, i) => !ready(q, r.sel[i])).length; r.weak = weak.map(x => x[0]);
+  return `<div class="hd"><p class="sc">${Math.round(score(r.qs, r.sel))}<span> 分</span></p><p>${r.title}。${r.late ? '時間到，已自動交卷。' : ''}全對 ${k} 題，共 ${n} 題${blankN ? `，未作答 ${blankN} 題` : ''}。</p></div>
+  <section class="f"><h2>各單元得分率</h2>${us.map(([u, l]) => bar(u.title, l)).join('')}</section>
+  <section class="f"><h2>需要加強的子主題</h2>${weak.length ? weak.map(([s, l]) => bar(s, l)).join('') + `<button class="go slim" data-a="weakrun">針對這些子主題練 10 題</button>` : `<p>每個子主題的得分率都在 ${WEAK}% 以上。</p>`}</section>
+  <section class="f"><h2>逐題解析</h2>${all.map(x => recap(x[0], x[1], x[2] + 1)).join('')}</section>
+  <div class="row after">${r.paper ? btn('exgo', '', '同設定再考一次') : ''}${btn('go', 'exam', '回模考設定')}</div>`;
+};
 const end = () => {
   const r = S.run, oks = r.qs.map((q, i) => judge(q, r.sel[i]).ok), k = oks.filter(Boolean).length, n = r.qs.length, all = r.qs.map((q, i) => [q, r.sel[i], i]), bad = all.filter(x => !oks[x[2]]);
   if (r.mode === 'lec') {
@@ -34,6 +47,7 @@ const end = () => {
     ${bad.length ? `<section class="f"><h2>答錯的小題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section>` : ''}
     ${redo.length ? `<button class="go" data-a="lecredo">換數字重練 ${redo.length} 個範例</button>` : ''}<div class="row after">${btn('go', 'lec', '回講義範例')}</div>`;
   }
+  if (r.mode === 'exam') return examEnd(r, all, oks, k, n);
   const secs = [...new Set(r.qs.map(q => q.sec))], ids = new Set(bad.map(x => x[0].id));
   return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title ? r.title + '。' : ''}${r.late ? '時間到，已自動交卷。' : ''}${bad.length ? `答錯${r.mode === 'exam' ? '或未答' : ''} ${bad.length} 題。` : '全部答對。'}</p></div>
   <section class="f"><h2>各範圍答對題數</h2>${secs.map(s => { const l = all.filter(x => x[0].sec === s), a = l.filter(x => oks[x[2]]).length; return `<div class="pb"><span>${s}</span><div><i style="width:${a / l.length * 100}%"></i></div><span class="num">${a}/${l.length}</span></div>`; }).join('')}</section>
@@ -74,7 +88,8 @@ const finish = () => {
   clearInterval(tick); const r = S.run, oks = r.qs.map((q, i) => judge(q, r.sel[i]).ok);
   if ($('#ask').open) $('#ask').close();
   if (r.mode === 'exam') r.qs.forEach((q, i) => { if (!q.part || q.part === q.of) addMas(q.id, q.part ? r.qs.every((z, k) => z.id !== q.id || oks[k]) : oks[i]); });
-  if (r.mode !== 'lec') save('lj-hist', [...load('lj-hist', []), [oks.filter(Boolean).length, oks.length]].slice(-30));
+  if (r.mode === 'exam') { const d = new Date(); save('lj-exhist', [...load('lj-exhist', []), { t: r.title, d: `${d.getMonth() + 1}/${d.getDate()}`, n: r.qs.length, s: Math.round(score(r.qs, r.sel)) }].slice(-20)); }
+  if (r.mode === 'drill') save('lj-hist', [...load('lj-hist', []), [oks.filter(Boolean).length, oks.length]].slice(-30));
   show('end');
 };
 const busy = () => S.view === 'quiz' && (S.run.done.some(Boolean) || S.run.qs.some((q, i) => ready(q, S.run.sel[i])));
@@ -90,10 +105,14 @@ const act = {
   lecone: v => { begin('lec', lecQs([v])); return 1; },
   lecrun: v => { const s = byId[v].sec; begin('lec', lecQs(lectures.filter(x => x.sec === s && lecState(x.id) !== 'ok').map(x => x.id))); return 1; },
   lecredo: () => { begin('lec', lecQs([...new Set(S.run.qs.map(q => q.id))].filter(id => lecState(id) !== 'ok'))); return 1; },
-  sec: v => tog('sec', v), ty: v => tog('ty', v), lv: v => tog('lv', +v), n: v => { S.set.n = +v; }, weak: v => { S.set.weak = +v; }, timed: v => { S.timed = !!+v; },
+  sec: v => tog('sec', v), ty: v => tog('ty', v), lv: v => tog('lv', +v), n: v => { S.set.n = +v; }, weak: v => { S.set.weak = +v; }, 
+  exu: v => { const a = S.ex.u; S.ex.u = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; save('lj-exam', S.ex); }, exall: v => { S.ex.u = +v ? drillUnits.map(u => u.id) : []; save('lj-exam', S.ex); },
+  exn: v => { S.ex.n = +v; save('lj-exam', S.ex); }, exm: v => { S.ex.m = v; save('lj-exam', S.ex); }, ext: v => { S.ex.t = +v; save('lj-exam', S.ex); },
+  exgo: () => { const e = S.ex, us = drillUnits.filter(u => e.u.includes(u.id)); if (!us.length) return 1; begin('exam', buildPaper(us, e.n, e.m), { title: us.length === drillUnits.length ? '全範圍模考' : us.length > 2 ? `${us.length} 個單元模考` : us.map(u => u.title).join('、') + ' 模考', paper: 1, end0: e.t ? Date.now() + e.t * e.n * 6e4 : 0 }); return 1; },
+  weakrun: () => { const w = S.run.weak || []; begin('drill', pick(drills.filter(x => w.includes(x.sec)), 10)); return 1; },
   start: () => { const p = P.drillPool(S.set); if (!p.length) { show('drill'); return 1; } begin('drill', pick(p, S.set.n)); return 1; },
   redo: () => { const r = S.run; begin('drill', [...new Set(r.qs.filter((q, i) => !judge(q, r.sel[i]).ok).map(q => q.id))].flatMap(id => make(byId[id]))); return 1; },
-  exrun: v => { const e = exams.find(x => x.id === v), qs = e.ids ? e.ids.flatMap(id => make(byId[id])) : pick(drills.filter(x => Object.entries(e.pick).every(([k, w]) => k === 'kind' ? make(x, 1)[0].kind === w : x[k] === w)), e.n); begin('exam', qs, { title: e.title, end0: S.timed ? Date.now() + e.mins * 6e4 : 0 }); return 1; },
+  exrun: v => { const e = exams.find(x => x.id === v), qs = e.ids ? e.ids.flatMap(id => make(byId[id])) : pick(drills.filter(x => Object.entries(e.pick).every(([k, w]) => k === 'kind' ? make(x, 1)[0].kind === w : x[k] === w)), e.n); begin('exam', qs, { title: e.title, end0: S.ex.t ? Date.now() + e.mins * 6e4 : 0 }); return 1; },
   jump: v => { v = +v; if (v < 0 || v >= S.run.qs.length) return 1; S.gridOpen = !!$('.grid')?.open; S.run.i = v; draw(1); return 1; },
   submit: () => { const m = S.run.qs.filter((q, i) => !ready(q, S.run.sel[i])).length; ask(m ? `還有 ${m} 題沒有作答，確定要交卷嗎？` : '確定要交卷嗎？', '交卷', finish); return 1; },
   sel: v => { v = +v; const r = S.run, s = r.sel[r.i]; r.sel[r.i] = Array.isArray(s) ? (s.includes(v) ? s.filter(x => x !== v) : [...s, v]) : v; S.gridOpen = !!$('.grid')?.open; },
