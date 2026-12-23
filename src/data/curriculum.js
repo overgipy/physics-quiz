@@ -30,6 +30,11 @@ import CO from './drills/collision-O.js';
 import GF from './drills/gas-F.js';
 import GV from './drills/gas-V.js';
 import GI from './drills/gas-I.js';
+import KA from './drills/kin-KA.js';
+import KB from './drills/kin-KB.js';
+import KC from './drills/kin-KC.js';
+import KD from './drills/kin-KD.js';
+import v1ch1 from './lectures/vol1-ch1.js';
 import ch4 from './lectures/ch4.js';
 import ch5 from './lectures/ch5.js';
 import ch6 from './lectures/ch6.js';
@@ -41,6 +46,7 @@ import v2ch9 from './lectures/vol2-ch9.js';
 const secs = items => [...new Set(items.map(x => x.sec))];
 // 模式一：講義範例（以講義單元分類）
 export const lectureUnits = [
+  { id: 'phy1-ch1', book: '選修物理 I', title: '直線運動', items: v1ch1, secs: secs(v1ch1) },
   { id: 'phy1-ch4', book: '選修物理 I', title: '牛頓運動定律', items: ch4, secs: secs(ch4) },
   { id: 'phy1-ch5', book: '選修物理 I', title: '週期運動', items: ch5, secs: secs(ch5) },
   { id: 'phy1-ch6', book: '選修物理 I', title: '萬有引力', items: ch6, secs: secs(ch6) },
@@ -51,7 +57,9 @@ export const lectureUnits = [
 ];
 // 模式二：變化題
 const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...D2, ...E, ...PE, ...E2], gravity = [...H, ...J, ...K], momentum = [...P, ...Q, ...R, ...S], energy = [...ET, ...EU, ...EW, ...EX, ...EY, ...EZ, ...EL], collision = [...CM, ...CN, ...CO], gas = [...GF, ...GI, ...GV];
+const linear = [...KA, ...KB, ...KC, ...KD];
 export const drillUnits = [
+  { id: 'phy1-linear', book: '選修物理 I', title: '直線運動', items: linear, secs: secs(linear) },
   { id: 'phy1-newton', book: '選修物理 I', title: '牛頓運動定律及應用', items: newton, secs: secs(newton) },
   { id: 'phy1-gravity', book: '選修物理 I', title: '萬有引力', items: gravity, secs: secs(gravity) },
   { id: 'phy2-momentum', book: '選修物理 II', title: '動量守恆', items: momentum, secs: secs(momentum) },
