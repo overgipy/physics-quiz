@@ -12,7 +12,7 @@ const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEnt
 const allSecs = drillUnits.flatMap(u => u.secs);
 let S = { view: 'home', unit: lectureUnits[0].id, timed: true, set: Object.assign({ lv: [1, 2], ty: [...P.TY], sec: [...allSecs], n: 10, weak: 0 }, load('lj-set2', {})), run: null, rv: 0, rs: 'drill', rq: null };
 let notes = load('lj-review', {}), tick = 0;
-const cur = () => S.run.qs[S.run.i], pool = () => S.rs === 'lec' ? lectures : drills;
+const cur = () => S.run.qs[S.run.i], pool = () => S.rs === 'lec' ? lectures : S.rs === 'pr' ? drills.filter(x => x.ref) : drills;
 
 /* ───── 作答與結果 ───── */
 const clock = () => { const r = S.run; if (!r?.end0) return ''; const s = Math.max(0, Math.ceil((r.end0 - Date.now()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -39,7 +39,7 @@ const end = () => {
 };
 const review = () => {
   const l = pool(), it = l[S.rv], m = notes[it.id] || {}, d = l.map(x => notes[x.id]).filter(Boolean);
-  return `<div class="hd"><h1>${it.src || it.id}　${it.name}</h1><p class="dim">通過 ${d.filter(x => x.s === 'ok').length}　待修改 ${d.filter(x => x.s === 'fix').length}　共 ${l.length} 題</p></div>${it.src ? `<div class="row">${btn('rf', 1, '講義原題', S.rf)}${btn('rf', 0, '換數字版', !S.rf)}</div>` : ''}${S.rq.map(reviewOne).join('')}
+  return `<div class="hd"><h1>${it.src || it.id}　${it.name}</h1><p class="dim">通過 ${d.filter(x => x.s === 'ok').length}　待修改 ${d.filter(x => x.s === 'fix').length}　共 ${l.length} 題${it.ref ? `　改編自講義 ${it.ref}` : ''}</p></div>${it.src ? `<div class="row">${btn('rf', 1, '講義原題', S.rf)}${btn('rf', 0, '換數字版', !S.rf)}</div>` : ''}${S.rq.map(reviewOne).join('')}
   <div class="st">${btn('re', '', '換一組題目')}<div class="row">${btn('mark', 'ok', '通過', m.s === 'ok')}${btn('mark', 'fix', '待修改', m.s === 'fix')}</div>
   <label class="dim" for="note">修改意見<textarea id="note" placeholder="例如：題幹改成……">${esc(m.t || '')}</textarea></label>
   <div class="row">${btn('rv', -1, '上一題')}${btn('rv', 1, '下一題')}</div><div class="row">${btn('copy', '', '複製審題意見')}${btn('export', '', '匯出審題稿 (.md)')}</div><p id="msg" class="dim" role="status"></p></div>`;
@@ -103,7 +103,7 @@ const act = {
   mark: v => { const id = pool()[S.rv].id, m = notes[id] || {}; notes[id] = { ...m, s: m.s === v ? '' : v }; save('lj-review', notes); },
   copy: () => { const t = [...lectures, ...drills].filter(x => notes[x.id]?.s || notes[x.id]?.t).map(x => `${x.src || x.id} ${x.name}：${{ ok: '通過', fix: '待修改' }[notes[x.id].s] || '未標記'}${notes[x.id].t ? '。' + notes[x.id].t : ''}`).join('\n');
     if (!t) say('目前還沒有任何標記或意見。'); else (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => say('已複製，可以直接貼給 Claude 修改。'), () => { $('#msg').innerHTML = '這裡無法自動複製，請長按選取：<br>' + esc(t).replace(/\n/g, '<br>'); }); return 1; },
-  export: () => { const l = S.rs === 'lec', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reviewMd(l ? '講義範例（第四、五章）' : '變化題〈牛頓運動定律及應用〉', pool(), l)], { type: 'text/markdown' })); a.download = `審題稿_${l ? '講義範例' : '變化題'}.md`; a.click(); say('已開始下載審題稿。'); return 1; },
+  export: () => { const l = S.rs === 'lec', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reviewMd(l ? '講義範例（第四、五章）' : S.rs === 'pr' ? '變化題〈講義第四、五章練習改編〉' : '變化題〈牛頓運動定律及應用〉', pool(), l)], { type: 'text/markdown' })); a.download = `審題稿_${l ? '講義範例' : S.rs === 'pr' ? '練習改編' : '變化題'}.md`; a.click(); say('已開始下載審題稿。'); return 1; },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;

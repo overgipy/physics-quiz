@@ -12,7 +12,8 @@ src/
   data/
     curriculum.js            冊別、章節登記（新增章節從這裡開始）
     lectures/ch4.js, ch5.js  模式一：講義範例，每節一個 unit
-    drills/newton-A～E.js    模式二：86 種變化題
+    drills/newton-A～E.js    模式二：原有 86 種變化題
+    drills/practice-A～E.js  模式二：講義練習改編的 78 種變化題（ref 為講義出處）
     exams/index.js           模式三：考卷與專題
   engine/
     generator.js             亂數、出題、選項去重
@@ -31,6 +32,7 @@ test/                        驗算與匯出
 - 題組：回傳 `{ stem, fig, parts: [小題…] }`。
 - 講義範例：`u.add(範例號, 頁碼, 類型, 名稱, make)`，以 `r.first` 分辨講義原題與換數字版。
 - 變化題：`add(編號, 0, 類型, 難度, 名稱, 模擬實驗, make)`。編號請勿更動，學生的熟練度紀錄以它為準。
+- 講義練習改編的變化題：寫在 `drills/practice-*.js`，第二個參數是講義出處，審題模式會顯示。
 - 考卷：在 `exams/index.js` 加一筆，用 `ids` 指定題型或用 `pick` 依條件抽題。
 
 `v` 放驗算要用的數值，並在 `test/` 補上獨立算法。

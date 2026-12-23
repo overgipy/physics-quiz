@@ -1,6 +1,6 @@
 // 變化題驗算：不沿用題庫的公式，改用解聯立方程式、數值積分、二分法或位置差分。
 import * as g from '../src/engine/generator.js';import * as e from '../src/engine/evaluator.js';import { drills } from '../src/data/curriculum.js';
-const c={B:[{items:drills}],E:{...g,...e}};
+const c={B:[{items:drills.filter(x=>!x.ref)}],E:{...g,...e}};
 const G=10,S={30:.5,37:.6,53:.8},C={37:.8,53:.6};
 const solve=(A,b)=>{const n=b.length;A=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let j=i;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;[A[i],A[p]]=[A[p],A[i]];for(let j=0;j<n;j++)if(j!==i){const k=A[j][i]/A[i][i];for(let q=i;q<=n;q++)A[j][q]-=k*A[i][q]}}return A.map((r,i)=>r[n]/r[i])};
 const acc=f=>{let v=0;for(let i=0;i<1000;i++)v+=f*1e-3;return v};

@@ -12,6 +12,11 @@ export const section = sec => {
   const items = [], add = (id, _, type, lv, name, sim, make) => items.push({ id, sec, type, lv, name, sim, make });
   return { items, add, pool: (id, _, name, q, yes, no, why) => add(id, 0, '觀念', 2, name, '', () => ({ kind: 'multi', q: q + '（多選）', yes, no, why })) };
 };
+// 講義練習題改編的變化題：ref 為講義出處，供老師審題對照
+export const practice = sec => {
+  const items = [], add = (id, ref, type, lv, name, sim, make) => items.push({ id, ref, sec, type, lv, name, sim, make });
+  return { items, add, pool: (id, ref, lv, name, q, yes, no, why, fig, sim = '') => add(id, ref, '觀念', lv, name, sim, () => ({ kind: 'multi', q: q + '（多選）', fig: fig || '', yes, no, why })) };
+};
 // 分數與根號的文字：fr(2,3)→2/3；fr(2,3,'π')→2π/3
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 export const fr = (a, b = 1, s = '') => { const k = gcd(a, b); a /= k; b /= k; return (a === 1 && s ? s : a + s) + (b > 1 ? '/' + b : ''); };
@@ -47,7 +52,7 @@ export const make = (it, seed = newSeed(), asFill = false, first = false) => {
     const r = rng(seed + k * 7919); r.first = first;
     const o = it.make(r), ps = (o.parts || [o]).map(p => p.zero ? null : build(p, r, asFill));
     if (ps.some(p => !p)) continue;
-    return ps.map((p, i) => ({ id: it.id, src: it.src || '', page: it.page || 0, first, sec: it.sec, type: it.type, lv: it.lv, name: it.name, sim: it.sim, stem: o.stem || '', part: o.parts ? i + 1 : 0, of: ps.length, tries: k, ...p, fig: o.parts ? o.fig || '' : p.fig, pfig: o.parts ? p.fig : '' }));
+    return ps.map((p, i) => ({ id: it.id, src: it.src || '', page: it.page || 0, first, sec: it.sec, type: it.type, lv: it.lv, name: it.name, sim: it.sim, ref: it.ref || '', stem: o.stem || '', part: o.parts ? i + 1 : 0, of: ps.length, tries: k, ...p, fig: o.parts ? o.fig || '' : p.fig, pfig: o.parts ? p.fig : '' }));
   }
   throw Error('無法產生題目 ' + it.id);
 };

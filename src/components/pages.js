@@ -15,7 +15,7 @@ export const home = () => `<div class="hd"><h1>李捷物理題庫</h1><p class="
   ${mode('exam', 3, '模考與專題', '整卷作答，交卷後才看解析，可限時', 0, 0)}
   </nav>
   <p class="dim foot">作答紀錄只存在這台裝置。重力加速度一律取 10 m/s²。</p>
-  ${location.hash === '#review' ? `<section class="f"><h2>給老師：審題模式</h2><p class="dim">逐題檢視題目、選項說明與解析，並標記通過或待修改。</p><div class="row" style="margin-top:12px">${btn('review', 'lec', `審講義範例（${lectures.length}）`)}${btn('review', 'drill', `審變化題（${drills.length}）`)}</div></section>` : ''}`;
+  ${location.hash === '#review' ? `<section class="f"><h2>給老師：審題模式</h2><p class="dim">逐題檢視題目、選項說明與解析，並標記通過或待修改。</p><div class="row" style="margin-top:12px">${btn('review', 'lec', `審講義範例（${lectures.length}）`)}${btn('review', 'pr', `審練習改編題（${drills.filter(x => x.ref).length}）`)}${btn('review', 'drill', `審全部變化題（${drills.length}）`)}</div></section>` : ''}`;
 
 const ST = { '': ['未作答', ''], redo: ['待重練', 'redo'], ok: ['已精熟', 'ok'] };
 export const lecture = S => {

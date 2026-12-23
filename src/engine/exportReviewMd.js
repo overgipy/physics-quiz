@@ -33,7 +33,7 @@ export const reviewMd = (title, items, lecture) => {
 `, sec = '';
   for (const it of items) {
     if (it.sec !== sec) { sec = it.sec; o += `\n## ${sec}\n`; }
-    o += `\n### ${it.id} ${it.name}（${lecture ? `講義 p.${it.page}` : `${it.type}・${LV[it.lv]}`}）\n`;
+    o += `\n### ${it.id} ${it.name}（${lecture ? `講義 p.${it.page}` : `${it.type}・${LV[it.lv]}${it.ref ? `・改編自講義 ${it.ref}` : ''}`}）\n`;
     for (const first of lecture ? [true, false] : [false]) {
       const qs = make(it, 20261223, false, first);
       if (lecture) o += `\n#### ${first ? '講義原題' : '換數字重練'}\n`;

@@ -4,6 +4,11 @@ import B from './drills/newton-B.js';
 import C from './drills/newton-C.js';
 import D from './drills/newton-D.js';
 import E from './drills/newton-E.js';
+import PA from './drills/practice-A.js';
+import PB from './drills/practice-B.js';
+import PC from './drills/practice-C.js';
+import PD from './drills/practice-D.js';
+import PE from './drills/practice-E.js';
 import ch4 from './lectures/ch4.js';
 import ch5 from './lectures/ch5.js';
 
@@ -14,7 +19,7 @@ export const lectureUnits = [
   { id: 'phy1-ch5', book: '選修物理 I', title: '週期運動', items: ch5, secs: secs(ch5) },
 ];
 // 模式二：變化題
-const newton = [...A, ...B, ...C, ...D, ...E];
+const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...E, ...PE];
 export const drillUnits = [
   { id: 'phy1-newton', book: '選修物理 I', title: '牛頓運動定律及應用', items: newton, secs: secs(newton) },
 ];
