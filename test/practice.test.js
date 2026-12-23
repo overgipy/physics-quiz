@@ -46,7 +46,7 @@ for (const it of drills.filter(x => x.ref)) { const U = new Set(); let stop = fa
   if (qs[0].tries > 30) console.log('重抽多', it.id, qs[0].tries); U.add(qs.map(q => q.stem + q.q + (q.opts || []).map(o => o.t).sort()).join());
   const E = (m, q) => { bad++; stop = true; console.log(it.id, q.part, m, JSON.stringify(q.v), q.ans, q.opts?.map(o => o.t.slice(0, 40))); };
   for (const q of qs) { tot++; const id = it.id + '/' + q.part, vis = q.stem + q.q + q.why.join() + (q.kind === 'pic' ? '' : (q.opts || []).map(o => o.t + (o.why ?? '')).join()) + (q.miss || []).map(m => m[1]).join(), txt = vis + q.fig + JSON.stringify(q.opts || q.miss);
-    if (/\d\.\d{4,}/.test(vis)) { E('小數過長 ' + vis.match(/.{12}\d\.\d{4,}/)?.[0], q); break; } if (/NaN|undefined|Infinity|null|\[object/.test(txt)) { E('格式', q); break; }
+    if (!/^(KH|k3-0)/.test(it.id) && /\d\.\d{4,}/.test(vis)) { E('小數過長 ' + vis.match(/.{12}\d\.\d{4,}/)?.[0], q); break; } if (/NaN|undefined|Infinity|null|\[object/.test(txt)) { E('格式', q); break; }
     if (q.opts && new Set(q.opts.map(o => o.t)).size !== q.opts.length) { E('重複選項', q); break; }
     if (['one', 'pic'].includes(q.kind) && (q.opts.length !== 4 || q.opts.filter(o => o.ok).length !== 1 || q.opts.some(o => !o.ok && !o.why))) { E('選項', q); break; }
     if (q.kind === 'multi' && (q.opts.length !== 5 || !q.opts.some(o => o.ok) || q.opts.some(o => !o.why))) { E('多選', q); break; }

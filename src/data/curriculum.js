@@ -37,6 +37,11 @@ import KD from './drills/kin-KD.js';
 import KE from './drills/kin-KE.js';
 import KF from './drills/kin-KF.js';
 import KG from './drills/kin-KG.js';
+import KH from './drills/stat-KH.js';
+import KI from './drills/stat-KI.js';
+import KJ from './drills/stat-KJ.js';
+import KK from './drills/stat-KK.js';
+import v1ch3 from './lectures/vol1-ch3.js';
 import v1ch2 from './lectures/vol1-ch2.js';
 import v1ch1 from './lectures/vol1-ch1.js';
 import ch4 from './lectures/ch4.js';
@@ -52,6 +57,7 @@ const secs = items => [...new Set(items.map(x => x.sec))];
 export const lectureUnits = [
   { id: 'phy1-ch1', book: '選修物理 I', title: '直線運動', items: v1ch1, secs: secs(v1ch1) },
   { id: 'phy1-ch2', book: '選修物理 I', title: '平面運動', items: v1ch2, secs: secs(v1ch2) },
+  { id: 'phy1-ch3', book: '選修物理 I', title: '靜力平衡與不確定度', items: v1ch3, secs: secs(v1ch3) },
   { id: 'phy1-ch4', book: '選修物理 I', title: '牛頓運動定律', items: ch4, secs: secs(ch4) },
   { id: 'phy1-ch5', book: '選修物理 I', title: '週期運動', items: ch5, secs: secs(ch5) },
   { id: 'phy1-ch6', book: '選修物理 I', title: '萬有引力', items: ch6, secs: secs(ch6) },
@@ -62,10 +68,11 @@ export const lectureUnits = [
 ];
 // 模式二：變化題
 const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...D2, ...E, ...PE, ...E2], gravity = [...H, ...J, ...K], momentum = [...P, ...Q, ...R, ...S], energy = [...ET, ...EU, ...EW, ...EX, ...EY, ...EZ, ...EL], collision = [...CM, ...CN, ...CO], gas = [...GF, ...GI, ...GV];
-const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG];
+const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG], statics = [...KH, ...KI, ...KJ, ...KK];
 export const drillUnits = [
   { id: 'phy1-linear', book: '選修物理 I', title: '直線運動', items: linear, secs: secs(linear) },
   { id: 'phy1-planar', book: '選修物理 I', title: '平面運動', items: planar, secs: secs(planar) },
+  { id: 'phy1-statics', book: '選修物理 I', title: '靜力平衡與不確定度', items: statics, secs: secs(statics) },
   { id: 'phy1-newton', book: '選修物理 I', title: '牛頓運動定律及應用', items: newton, secs: secs(newton) },
   { id: 'phy1-gravity', book: '選修物理 I', title: '萬有引力', items: gravity, secs: secs(gravity) },
   { id: 'phy2-momentum', book: '選修物理 II', title: '動量守恆', items: momentum, secs: secs(momentum) },

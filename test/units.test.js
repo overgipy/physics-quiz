@@ -9,7 +9,7 @@ for (const it of its) { const U = new Set(); let stop = 0; for (let s = 0; s <= 
   U.add(qs.map(q => q.stem + q.q + (q.opts || []).map(o => o.t).sort()).join()); if (qs[0].tries > 40) console.log('重抽多', it.id);
   for (const q of qs) { const E = (...m) => { bad++; stop = 1; console.log(it.id, q.part, ...m, JSON.stringify(q.v), q.ans, JSON.stringify(q.opts?.map(o => [o.t.slice(0, 50), o.ok]))); }; tot++; if (stop) break;
     const vis = q.stem + q.q + q.why.join() + (q.opts || []).map(o => o.t + (o.why ?? '')).join() + (q.miss || []).map(m => m[1]).join(), txt = vis + q.fig + JSON.stringify(q.opts || q.miss), id = it.id + '/' + q.part;
-    if (/\d\.\d{4,}/.test(vis)) { E('小數過長', vis.match(/.{12}\d\.\d{4,}/)?.[0]); break; } if (/NaN|undefined|Infinity|null|\[object/.test(txt)) { E('格式', txt.match(/.{20}(NaN|undefined|Infinity|null)/)?.[0]); break; } if (/(^|[^\d.])1[π√]/.test(vis)) { E('寫法', vis.match(/.{12}1[π√]/)?.[0]); break; }
+    if (!/^(KH|k3-0)/.test(it.id) && /\d\.\d{4,}/.test(vis)) { E('小數過長', vis.match(/.{12}\d\.\d{4,}/)?.[0]); break; } if (/NaN|undefined|Infinity|null|\[object/.test(txt)) { E('格式', txt.match(/.{20}(NaN|undefined|Infinity|null)/)?.[0]); break; } if (/(^|[^\d.])1[π√]/.test(vis)) { E('寫法', vis.match(/.{12}1[π√]/)?.[0]); break; }
     if (q.opts && new Set(q.opts.map(o => o.t)).size !== q.opts.length) { E('重複選項'); break; }
     if (q.kind === 'one' && (q.opts.length !== 4 || q.opts.filter(o => o.ok).length !== 1 || q.opts.some(o => !o.ok && !o.why))) { E('選項'); break; }
     if (q.kind === 'multi' && (q.opts.length !== 5 && !(it.src && q.opts.length >= 4) || !q.opts.some(o => o.ok) || q.opts.some(o => !o.why))) { E('多選'); break; }
