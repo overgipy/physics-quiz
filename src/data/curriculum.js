@@ -63,6 +63,9 @@ import OD from './drills/optics-OD.js';
 import x1 from './lectures/vol4-ch1.js';
 import SA from './drills/elec-SA.js';
 import SD from './drills/elec-SD.js';
+import MA from './drills/mag-MA.js';
+import MD from './drills/mag-MD.js';
+import x2 from './lectures/vol4-ch2.js';
 const secs = items => [...new Set(items.map(x => x.sec))];
 // 模式一：講義範例（以講義單元分類）
 export const lectureUnits = [
@@ -79,10 +82,11 @@ export const lectureUnits = [
   { id: 'phy3-ch1', book: '選修物理 III', title: '波動與聲波', items: w1, secs: secs(w1) },
   { id: 'phy3-ch2', book: '選修物理 III', title: '光學', items: w2, secs: secs(w2) },
   { id: 'phy4-ch1', book: '選修物理 IV', title: '靜電學', items: x1, secs: secs(x1) },
+  { id: 'phy4-ch2', book: '選修物理 IV', title: '電磁學', items: x2, secs: secs(x2) },
 ];
 // 模式二：變化題
 const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...D2, ...E, ...PE, ...E2], gravity = [...H, ...J, ...K], momentum = [...P, ...Q, ...R, ...S], energy = [...ET, ...EU, ...EW, ...EX, ...EY, ...EZ, ...EL], collision = [...CM, ...CN, ...CO], gas = [...GF, ...GI, ...GV];
-const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG], statics = [...KH, ...KI, ...KJ, ...KK], wave = [...WA, ...WB, ...WC, ...WD], optics = [...OA, ...OD], elec = [...SA, ...SD];
+const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG], statics = [...KH, ...KI, ...KJ, ...KK], wave = [...WA, ...WB, ...WC, ...WD], optics = [...OA, ...OD], elec = [...SA, ...SD], mag = [...MA, ...MD];
 export const drillUnits = [
   { id: 'phy1-linear', book: '選修物理 I', title: '直線運動', items: linear, secs: secs(linear) },
   { id: 'phy1-planar', book: '選修物理 I', title: '平面運動', items: planar, secs: secs(planar) },
@@ -96,6 +100,7 @@ export const drillUnits = [
   { id: 'phy3-wave', book: '選修物理 III', title: '波動與聲波', items: wave, secs: secs(wave) },
   { id: 'phy3-optics', book: '選修物理 III', title: '光學', items: optics, secs: secs(optics) },
   { id: 'phy4-elec', book: '選修物理 IV', title: '靜電學', items: elec, secs: secs(elec) },
+  { id: 'phy4-mag', book: '選修物理 IV', title: '電磁學', items: mag, secs: secs(mag) },
 ];
 export const drills = drillUnits.flatMap(u => u.items), lectures = lectureUnits.flatMap(u => u.items);
 export const SIM = { base: 'https://overgipy.github.io/GP-Physics/', name: { 'newton-second-law': '牛頓第二定律實驗', elevator: '電梯中的視重', friction: '摩擦係數的測定', atwood: '阿特午機與連體運動', oscillation: '彈簧振子與單擺', 'conical-pendulum': '錐動擺', 'force-table': '三力平衡：力桌實驗' } };
