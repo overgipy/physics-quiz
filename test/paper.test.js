@@ -1,7 +1,7 @@
 // 模考組卷：題數、單元分配、題型不重複、難度配比、計分。
 import { drillUnits, drills } from '../src/data/curriculum.js'; import { buildPaper, credit, score, MIX } from '../src/engine/paper.js'; import { judge, blank, rank } from '../src/engine/evaluator.js';
 const lv = Object.fromEntries(drills.map(x => [x.id, x.lv])); let bad = 0, c = 0; const E = (...a) => { bad++; console.log(...a); }, avg = {};
-const right = q => q.kind === 'fill' ? String(+q.ans.toFixed(q.dp || 2)) : q.kind === 'order' ? rank(q) : ['multi', 'force'].includes(q.kind) ? q.opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : q.opts.findIndex(o => o.ok);
+const right = q => q.kind === 'fill' ? String(+q.ans.toFixed(q.dp ?? 2)) : q.kind === 'order' ? rank(q) : ['multi', 'force'].includes(q.kind) ? q.opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : q.opts.findIndex(o => o.ok);
 for (const us of [drillUnits, ...drillUnits.map(u => [u]), drillUnits.slice(1, 4), drillUnits.slice(3)]) for (const n of [10, 20, 30, 40]) for (const m of Object.keys(MIX)) for (let s = 0; s < 8; s++) {
   const p = buildPaper(us, n, m, s * 977 + 3); c++; if (p.length !== n) E('題數', n, p.length, us.map(u => u.title));
   const g = {}; p.forEach((q, i) => { if (q.part) { if (q.part > 1 && p[i - 1].id !== q.id) E('題組被拆開', q.id); if (q.part === q.of || q.part === 1) g[q.id + '/' + q.part] = (g[q.id + '/' + q.part] || 0) + 1; } else g[q.id] = (g[q.id] || 0) + 1; }); if (Object.values(g).some(x => x > 1)) E('題型重複');

@@ -1,6 +1,12 @@
 // 出題引擎：可重現的亂數、選項洗牌、邊界防呆、抽題。
 export const g = 10, SIN = { 30: .5, 37: .6, 45: Math.SQRT1_2, 53: .8, 60: Math.sqrt(3) / 2 }, COS = { 30: Math.sqrt(3) / 2, 37: .8, 45: Math.SQRT1_2, 53: .6, 60: .5 };
-export const n = (x, d = 2) => String(+x.toFixed(d)).replace('-', '−');
+// 1＋1e-12：避免 1.035 因二進位誤差被捨成 1.03
+const rd = (x, d) => (x * (1 + 1e-12)).toFixed(d);
+export const n = (x, d = 2) => String(+rd(x, d)).replace('-', '−');
+// 答案的顯示：依題目要求的位數；恰為有限小數就不補零，四捨五入得來的才補（0.3049 → 0.30）
+export const fx = (x, d = 2) => { const s = rd(x, d); return Math.abs(x - s) < 1e-9 * Math.max(1, Math.abs(x)) ? String(+s) : s; };
+// 題目要求的小數位數；沒寫時傳回 undefined
+const asked = t => /取到小數第三位/.test(t) ? 3 : /取到小數第二位/.test(t) ? 2 : /取到小數第一位/.test(t) ? 1 : /取(到)?整數/.test(t) ? 0 : undefined;
 // 數值單選：自動剔除 0、負數與重複的錯誤選項
 export const num = (ans, u, bad) => ({ ok: `${n(ans)} ${u}`, bad: bad.filter(b => b[0] > 0).map(([x, w]) => [`${n(x)} ${u}`, w]), ans });
 export const fill = (ans, u, miss) => ({ kind: 'fill', ans, u, miss: miss.filter(m => m[0] > 0) });
@@ -20,7 +26,7 @@ export const practice = sec => {
 // 每個敘述隨機取正確或錯誤的版本：rows 為 [正確文字, 錯誤文字, 說明]，至少一項正確；yes/no 皆可為 0 表示固定版本
 export const tf = (r, rows) => { const t = rows.map(([a, b]) => !b ? 1 : !a ? 0 : r.pick([1, 0])); if (!t.includes(1)) t[rows.findIndex(x => x[0])] = 1; return rows.map(([a, b, w], i) => [t[i] ? a : b, t[i], w]); };
 // 科學記號：sci(1.2e-12)→1.2×10⁻¹²
-export const sci = (x, d = 1) => { let e = Math.floor(Math.log10(x) + 1e-9), m = (x / 10 ** e).toFixed(d); if (+m >= 10) { m = (1).toFixed(d); e++; } return `${+m}×10<sup>${String(e).replace('-', '−')}</sup>`; };
+export const sci = (x, d = 1) => { let e = Math.floor(Math.log10(x) + 1e-9), m = rd(x / 10 ** e, d); if (+m >= 10) { m = (1).toFixed(d); e++; } return `${+m}×10<sup>${String(e).replace('-', '−')}</sup>`; };
 // 分數與根號的文字：fr(2,3)→2/3；fr(2,3,'π')→2π/3
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 export const fr = (a, b = 1, s = '') => { const k = gcd(a, b); a /= k; b /= k; return (a === 1 && s ? s : a + s) + (b > 1 ? '/' + b : ''); };
@@ -35,9 +41,9 @@ export const near = (a, b, dp = 2) => Math.abs(a - b) <= Math.max(.51 * 10 ** -d
 const merge = (l, dp) => l.reduce((o, [x, w]) => { const h = o.find(m => near(x, m[0], dp) || near(m[0], x, dp)); if (!h) o.push([x, w]); else if (!h[1].includes(w)) h[1] += '也可能是：' + w; return o; }, []);
 
 // 把題庫寫法整理成統一格式；無法成題時回傳 null，由 make 換一組數字
-const build = (o, r, asFill) => {
+const build = (o, r, asFill, stem = '') => {
   const q = { kind: o.kind || (o.pic ? 'pic' : 'one'), q: o.q, fig: o.fig || '', why: o.why, ans: o.ans, u: o.u || '', v: o.v };
-  if (q.kind === 'fill') { if (!(o.ans > 0)) return null; q.dp = /小數第三位/.test(o.q) ? 3 : 2; q.miss = merge(o.miss.filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans && Math.abs(m[0] - o.ans) > 1.1 * 10 ** -q.dp), q.dp); return q; }
+  if (q.kind === 'fill') { if (!(o.ans > 0)) return null; const d = asked(o.q) ?? asked(stem); q.dp = d ?? 2; if (d === undefined && !/有效數字|小數|取到/.test(o.q + stem) && Math.abs(o.ans - rd(o.ans, 2)) > 1e-6) { if (o.ans >= 1000) q.dp = 0; q.q += q.dp ? '（取到小數第二位）' : '（取整數）'; } const gap = q.dp ? 1.1 * 10 ** -q.dp : .9; q.miss = merge(o.miss.filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans && Math.abs(m[0] - o.ans) > gap), q.dp); return q; }
   // fix：講義原題的選項，原順序呈現；重練時洗牌
   if (q.kind === 'multi' && o.fix) { q.opts = o.fix.map(x => ({ t: x[0], ok: !!x[1], why: x[2] })); if (!q.opts.some(x => x.ok)) return null; if (!r.first) q.opts = r.mix(q.opts); return q; }
   if (q.kind === 'multi') { const k = r.int(2, Math.min(3, o.yes.length)); q.opts = r.mix([...r.mix(o.yes).slice(0, k).map(x => ({ t: x[0], why: x[1], ok: true })), ...r.mix(o.no).slice(0, 5 - k).map(x => ({ t: x[0], why: x[1] }))]); return q; }
@@ -54,7 +60,7 @@ const build = (o, r, asFill) => {
 export const make = (it, seed = newSeed(), asFill = false, first = false) => {
   for (let k = 0; k < 60; k++) {
     const r = rng(seed + k * 7919); r.first = first;
-    const o = it.make(r), ps = (o.parts || [o]).map(p => p.zero ? null : build(p, r, asFill));
+    const o = it.make(r), ps = (o.parts || [o]).map(p => p.zero ? null : build(p, r, asFill, o.stem));
     if (ps.some(p => !p)) continue;
     const av = Object.assign({}, ...(o.parts || [o]).map(p => p.v || {}));               // 供詳解動畫使用
     return ps.map((p, i) => ({ id: it.id, av, src: it.src || '', page: it.page || 0, first, sec: it.sec, type: it.type, lv: it.lv, name: it.name, sim: it.sim, ref: it.ref || '', stem: o.stem || '', part: o.parts ? i + 1 : 0, of: ps.length, tries: k, ...p, fig: o.parts ? o.fig || '' : p.fig, pfig: o.parts ? p.fig : '' }));

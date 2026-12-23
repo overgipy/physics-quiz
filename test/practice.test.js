@@ -50,7 +50,7 @@ for (const it of drills.filter(x => x.ref)) { const U = new Set(); let stop = fa
     if (q.opts && new Set(q.opts.map(o => o.t)).size !== q.opts.length) { E('重複選項', q); break; }
     if (['one', 'pic'].includes(q.kind) && (q.opts.length !== 4 || q.opts.filter(o => o.ok).length !== 1 || q.opts.some(o => !o.ok && !o.why))) { E('選項', q); break; }
     if (q.kind === 'multi' && (q.opts.length !== 5 || !q.opts.some(o => o.ok) || q.opts.some(o => !o.why))) { E('多選', q); break; }
-    if (q.kind === 'fill' && (!q.miss.length || q.miss.some(m => judge(q, String(m[0])).ok || !m[1]) || q.miss.some((m, a) => q.miss.some((k, b) => b < a && near(m[0], k[0], q.dp))) || !judge(q, String(+q.ans.toFixed(q.dp || 2))).ok)) { E('填充', q); break; }
+    if (q.kind === 'fill' && (!q.miss.length || q.miss.some(m => judge(q, String(m[0])).ok || !m[1]) || q.miss.some((m, a) => q.miss.some((k, b) => b < a && near(m[0], k[0], q.dp))) || !judge(q, String(+q.ans.toFixed(q.dp ?? 2))).ok)) { E('填充', q); break; }
     const right = q.kind === 'fill' ? q.ans : q.kind === 'one' ? q.opts.find(o => o.ok).t : null; let want = null;
     try { want = q.v && K[it.id] && right !== null ? K[it.id](q.v) : null; } catch (e) { E(e.message, q); break; }
     if (want !== null && want !== undefined) { const got = q.ans !== undefined ? q.ans : val(right); num++; checked.add(id); if (abs(want - got) > 4e-3 * abs(want) + 1e-4 + (/°$/.test(right) ? .15 : 0)) { E('答案應為 ' + want + ' 題庫 ' + got, q); break; }
