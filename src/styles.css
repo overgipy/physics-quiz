@@ -43,7 +43,7 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;pa
 .ex em{font-style:normal;font-size:14px;flex:none;color:var(--dim)}.ex em.ok{color:var(--g)}.ex em.redo{color:var(--y)}
 /* 題目 */
 .q{background:var(--card);border-radius:14px;padding:18px;margin-top:18px;font-family:var(--serif)}
-.q .m{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-family:"Noto Sans TC",sans-serif}.q .m span:last-child{flex:none}.page{margin-left:10px}
+.q .m{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-family:"Noto Sans TC",sans-serif}.q .m span:last-child{flex:none}
 .q>p.t{font-size:19px;line-height:1.75}.stem{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
 .how{color:var(--c);font-size:15px;margin-top:10px;font-family:"Noto Sans TC",sans-serif}
 svg{display:block;width:100%;max-width:440px;margin:14px auto 0;background:#080a0f;border-radius:10px}

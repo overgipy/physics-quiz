@@ -18,7 +18,7 @@ const fig = (q, sel, done) => {                       // 受力圖：把選到�
   const a = q.opts.map((o, i) => { const on = sel.includes(i); return on || done && o.ok ? Fig.arrow(o.ar, done ? (o.ok ? '#00e676' : '#ff6b84') : '#ffcc00', 'ABCDE'[i]) : ''; }).join('');
   return q.fig.replace('<g class="arrs"></g>', `<g>${a}</g>`);
 };
-const tag = q => q.src ? `${q.src}<span class="page">講義 p.${q.page}</span>` : `${q.id}　${q.sec}`;
+const tag = q => q.src ? `${q.src}　${q.name}` : `${q.id}　${q.sec}`;
 export const card = (q, sel, done) => `<section class="q"><div class="m dim"><span>${tag(q)}${q.part ? `・第 ${q.part}/${q.of} 小題` : ''}</span><span>${KIND[q.kind]}${q.src ? `・${q.first ? '講義原題' : '換數字'}` : `・${LV[q.lv]}`}</span></div>${q.stem ? `<div class="stem"><p>${q.stem}</p>${q.fig}</div>` : ''}<p class="t">${q.q}</p>${q.stem ? '' : fig(q, sel, done)}${HOW[q.kind] && !done ? `<p class="how">${HOW[q.kind]}</p>` : ''}</section>`;
 export const opts = (q, sel, done) => {
   if (q.kind === 'fill') return `<div class="in"><input id="fillin" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="答案" value="${esc(sel)}" ${done ? 'disabled' : ''}><span>${q.u}</span></div>`;

@@ -1,6 +1,6 @@
 // 首頁與三個模式的選單頁。
 import { lectureUnits, drillUnits, lectures, drills } from '../data/curriculum.js';
-import { exams } from '../data/exams/index.js';
+import { exams, EXAM_OPEN } from '../data/exams/index.js';
 import { lecState, mastered, masOf, load, MASTER } from '../engine/storage.js';
 import { btn, LV } from './quiz.js';
 export const TY = ['觀念', '計算', '圖表', '實驗', '題組'];
@@ -8,11 +8,11 @@ const meter = (a, b) => `<div class="meter" role="img" aria-label="完成 ${a}�
 const cnt = (l, f) => l.filter(f).length, okL = x => lecState(x.id) === 'ok', okM = x => mastered(x.id);
 const mode = (v, no, t, d, a, b, w) => `<button class="mode" data-a="go" data-v="${v}"><b class="no">${no}</b><span><strong>${t}</strong><small>${d}</small>${b ? meter(a, b) + `<small class="num">${w} ${a} / ${b}</small>` : ''}</span></button>`;
 
-export const home = () => `<div class="hd"><h1>李捷物理題庫</h1><p class="dim">先把上課範例重做一遍，再用變化題練熟，最後計時測驗。</p></div>
+export const home = () => `<div class="hd"><h1>李捷物理題庫</h1><p class="dim">先把上課範例重做一遍，再用變化題練熟${EXAM_OPEN ? '，最後計時測驗' : ''}。</p></div>
   <nav class="modes">
   ${mode('lec', 1, '講義範例重練', '重做上課講義的範例，答錯會換數字再練', cnt(lectures, okL), lectures.length, '已精熟')}
   ${mode('drill', 2, '變化題反覆訓練', '題型不變、數字每次不同，練到連對三次', cnt(drills, okM), drills.length, '已熟練')}
-  ${mode('exam', 3, '模考與專題', '整卷作答，交卷後才看解析，可限時', 0, 0)}
+  ${EXAM_OPEN ? mode('exam', 3, '模考與專題', '整卷作答，交卷後才看解析，可限時', 0, 0) : ''}
   </nav>
   <p class="dim foot">作答紀錄只存在這台裝置。重力加速度一律取 10 m/s²。</p>
   ${location.hash === '#review' ? `<section class="f"><h2>給老師：審題模式</h2><p class="dim">逐題檢視題目、選項說明與解析，並標記通過或待修改。</p><div class="row" style="margin-top:12px">${btn('review', 'lec', `審講義範例（${lectures.length}）`)}${btn('review', 'pr', `審練習改編題（${drills.filter(x => x.ref).length}）`)}${btn('review', 'drill', `審全部變化題（${drills.length}）`)}</div></section>` : ''}`;
@@ -24,7 +24,7 @@ export const lecture = S => {
   <div class="row tabs">${lectureUnits.map(x => btn('unit', x.id, `${x.title}<small>${x.book}・${cnt(x.items, okL)}/${x.items.length}</small>`, x === u)).join('')}</div>
   ${u.secs.map(s => { const l = u.items.filter(x => x.sec === s), a = cnt(l, okL), rest = l.length - a, id = l[0].id, open = S.open === undefined ? s === u.secs.find(z => u.items.some(x => x.sec === z && !okL(x))) : S.open.includes(id); return `<details class="sec" data-sec="${id}" ${open ? 'open' : ''}><summary><span>${s}</span><span class="num">${a}/${l.length}</span></summary>${meter(a, l.length)}
     ${rest ? btn('lecrun', id, `依序作答未精熟的 ${rest} 個範例`, undefined, 'go slim') : '<p class="dim">這一節的範例都已精熟。</p>'}
-    <ul class="ex">${l.map(x => { const [t, c] = ST[lecState(x.id)]; return `<li><button data-a="lecone" data-v="${x.id}"><span><b>${x.src.split(' ').slice(1).join(' ')}</b>　${x.name}<small>講義 p.${x.page}</small></span><em class="${c}">${t}</em></button></li>`; }).join('')}</ul></details>`; }).join('')}`;
+    <ul class="ex">${l.map(x => { const [t, c] = ST[lecState(x.id)]; return `<li><button data-a="lecone" data-v="${x.id}"><span><b>${x.src.split(' ').slice(1).join(' ')}</b>　${x.name}</span><em class="${c}">${t}</em></button></li>`; }).join('')}</ul></details>`; }).join('')}`;
 };
 
 export const drillPool = set => drills.filter(x => set.lv.includes(x.lv) && set.ty.includes(x.type) && set.sec.includes(x.sec) && !(set.weak && mastered(x.id)));
