@@ -2,10 +2,10 @@
 import { lectures, drills } from '../src/data/curriculum.js'; import { make } from '../src/engine/generator.js'; import { animIds, animOf, frameSvg } from '../src/components/anim.js'; import { videos } from '../src/data/videos.js';
 const all = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x])), num = q => q.ans ?? parseFloat(q.opts?.find(o => o.ok).t);
 // 題號 → 動畫結果應等於第幾小題的答案
-const KEY = { '4-2-13': 1, A36: 0, '4-3-9': 3, C22: 0, '4-4-3': 0, B20: 0, B24: 1, '4-4-7': 0, '4-4-8': 0, B30: 0, '6-1-4': 0, H17: 1, '6-1-7': 0 };
+const KEY = { '4-2-13': 1, A36: 0, '4-3-9': 3, C22: 0, '4-4-3': 0, B20: 0, B24: 1, '4-4-7': 0, '4-4-8': 0, B30: 0, '6-1-4': 0, H17: 1, '6-1-7': 0, '7-2-3': 1, '7-4-3': 1, U18: 0, '7-4-4': 0, '7-5-5': 0, '7-5-4': 0, '7-5-6': 0, Y13: 0, '7-5-8': 0, Z7: 0 };
 let bad = 0, c = 0, f = 0; const E = (...a) => { bad++; console.log(...a); };
 for (const id of [...animIds, ...Object.keys(videos)]) if (!all[id]) E('沒有這個題號', id);
 for (const id of animIds) for (let s = 0; s < 300; s++) { const qs = make(all[id], s * 7331 + 1, false, s === 0 && !!all[id].src), a = animOf(qs[0]); if (!(a.dur > 0)) { E('時間', id); break; }
   let r = 0; for (let i = 0; i <= 10; i++) { const x = frameSvg(a, a.dur * i / 10); f++; if (/NaN|undefined|Infinity|null/.test(x)) { E('畫面', id, i, x.match(/.{50}(NaN|undefined|Infinity|null)/)?.[0], JSON.stringify(qs[0].av)); r = 1; break; } } if (r) break;
-  if (KEY[id] !== undefined && !(id === '4-3-9' && s === 0)) { c++; const w = num(qs[KEY[id]]); if (Math.abs(a.key - w) > .006 + .002 * w) { E('結果不符', id, a.key, w); break; } } }
+  if (KEY[id] !== undefined && !(/^(4-3-9$|7-)/.test(id) && s === 0)) { c++; const w = num(qs[KEY[id]]); if (Math.abs(a.key - w) > .006 + .002 * w) { E('結果不符', id, a.key, w); break; } } }
 console.log(`動畫 ${animIds.length} 題、影片 ${Object.keys(videos).length} 題；檢查 ${f} 個畫面、${c} 次結果，錯誤 ${bad}`); if (bad) process.exit(1);

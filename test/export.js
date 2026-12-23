@@ -7,3 +7,4 @@ const pr = drills.filter(x => x.ref), o = reviewMd('變化題〈講義練習改�
 const isNew = x => /^(6-|[HJK]\d)/.test(x.id) || (/^D/.test(x.id) && +x.id.slice(1) >= 27) || (/^E/.test(x.id) && +x.id.slice(1) >= 36);
 fs.writeFileSync(`${d}/審題稿_萬有引力範例.md`, reviewMd('講義範例〈萬有引力〉', lectures.filter(isNew), true)); fs.writeFileSync(`${d}/審題稿_萬有引力與週期運動擴充變化題.md`, reviewMd('變化題〈萬有引力與週期運動擴充〉', drills.filter(isNew), false));
 const mo = x => /^1-|^[PQRS]\d/.test(x.id); fs.writeFileSync(`${d}/審題稿_動量守恆範例.md`, reviewMd('講義範例〈選修物理 II 動量守恆〉', lectures.filter(mo), true)); fs.writeFileSync(`${d}/審題稿_動量守恆變化題.md`, reviewMd('變化題〈選修物理 II 動量守恆〉', drills.filter(mo), false));
+const en = x => /^7-|^[TUWXYZL]\d/.test(x.id); fs.writeFileSync(`${d}/審題稿_功與能量範例.md`, reviewMd('講義範例〈選修物理 II 功與能量〉', lectures.filter(en), true)); fs.writeFileSync(`${d}/審題稿_功與能量變化題.md`, reviewMd('變化題〈選修物理 II 功與能量〉', drills.filter(en), false));

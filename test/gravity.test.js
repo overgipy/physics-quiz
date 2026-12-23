@@ -1,9 +1,9 @@
 // 萬有引力單元（範例與變化題）與週期運動總複習：格式檢查＋獨立驗算。
 import { lectures, drills } from '../src/data/curriculum.js'; import { make, near } from '../src/engine/generator.js'; import { judge } from '../src/engine/evaluator.js';
-import * as A from './gravity.keys.js'; import * as M2 from './momentum.keys.js';
-const { sym, sciv } = A, K = { ...A.K, ...M2.K }, TF = { ...A.TF, ...M2.TF }, SYM = { ...A.SYM, ...M2.SYM }, SCI = A.SCI, TXT = { ...A.TXT, ...M2.TXT }, ENV = { ...A.E, ...M2.E };
-const N = +process.argv[2] || 300, its = [...lectures.filter(x => /^(1|6)-/.test(x.id)), ...drills.filter(x => /^[HJKPQRS]\d/.test(x.id) || (/^D/.test(x.id) && +x.id.slice(1) >= 27) || (/^E/.test(x.id) && +x.id.slice(1) >= 36))];
-const REF = { '1-1-2': [51.96], '1-1-3': [5], '1-1-8': [3], '1-2-1': [12.5], '1-2-5': [1.5], '1-2-7': [4], '1-2-8': [.4], '1-2-13': [3 / 28], '1-2-15': [2.98], '1-2-16': [3], '1-2-18': [.15], '1-3-1': [600], '1-3-3': [600], '1-3-4': [5 / 6], '6-1-1': [13], '6-1-4': [Math.sqrt(6) / 9], '6-1-7': [29.5], '6-2-2': [.9], '6-2-3': [1], '6-3-3': [1.6] };
+import * as A from './gravity.keys.js'; import * as M2 from './momentum.keys.js'; import * as M3 from './energy.keys.js'; M3.useSym(A.sym);
+const { sym, sciv } = A, K = { ...A.K, ...M2.K, ...M3.K }, TF = { ...A.TF, ...M2.TF, ...M3.TF }, SYM = { ...A.SYM, ...M2.SYM, ...M3.SYM }, SCI = A.SCI, TXT = { ...A.TXT, ...M2.TXT, ...M3.TXT }, ENV = { ...M3.E, ...M2.E, ...A.E };
+const N = +process.argv[2] || 300, its = [...lectures.filter(x => /^(1|6|7)-/.test(x.id)), ...drills.filter(x => /^[HJKLPQRSTUWXYZ]\d/.test(x.id) || (/^D/.test(x.id) && +x.id.slice(1) >= 27) || (/^E/.test(x.id) && +x.id.slice(1) >= 36))];
+const REF = { '7-3-4': [60], '7-3-6': [12],  '1-1-2': [51.96], '1-1-3': [5], '1-1-8': [3], '1-2-1': [12.5], '1-2-5': [1.5], '1-2-7': [4], '1-2-8': [.4], '1-2-13': [3 / 28], '1-2-15': [2.98], '1-2-16': [3], '1-2-18': [.15], '1-3-1': [600], '1-3-3': [600], '1-3-4': [5 / 6], '6-1-1': [13], '6-1-4': [Math.sqrt(6) / 9], '6-1-7': [29.5], '6-2-2': [.9], '6-2-3': [1], '6-3-3': [1.6] };
 let bad = 0, tot = 0, num = 0, tf = 0; const left = new Set(), ck = new Set(), few = [];
 for (const it of its) { const U = new Set(); let stop = 0; for (let s = 0; s <= N && !stop; s++) {
   const first = s === 0 && !!it.src; let qs; try { qs = make(it, s * 7331 + 1, s % 2 === 1, first); } catch (e) { bad++; console.log(e.message); break; }
@@ -27,4 +27,4 @@ for (const it of its) { const U = new Set(); let stop = 0; for (let s = 0; s <= 
         if (TXT[it.id]) { if (!TXT[it.id](v, q, ok)) E('文字答案', ok); ck.add(id); done = 1; } if (!done) left.add(id); }
     } catch (e) { E('驗算程式', e.message); } }
   } if (U.size < 6) few.push(it.id + ':' + U.size); }
-console.log(`獨立驗算（萬有引力、總複習、動量守恆） ${its.length} 型，${tot} 小題次，數值重算 ${num} 次、敘述重判 ${tf} 次（${ck.size} 個小題），錯誤 ${bad}`); console.log('未重算（觀念題，選項真偽固定）：', [...left].join(' ')); console.log('變化較少：', few.join(' ')); if (bad) process.exit(1);
+console.log(`獨立驗算（萬有引力、總複習、動量守恆、功與能量） ${its.length} 型，${tot} 小題次，數值重算 ${num} 次、敘述重判 ${tf} 次（${ck.size} 個小題），錯誤 ${bad}`); console.log('未重算（觀念題，選項真偽固定）：', [...left].join(' ')); console.log('變化較少：', few.join(' ')); if (bad) process.exit(1);

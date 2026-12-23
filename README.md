@@ -18,6 +18,8 @@ src/
     drills/gravity-H,J,K.js  模式二：萬有引力（克卜勒、重力場、衛星與雙星）
     lectures/vol2-ch1.js     模式一：選修物理 II 動量守恆
     drills/momentum-P～S.js  模式二：選修物理 II 動量守恆（衝量、守恆、質心、角動量）
+    lectures/vol2-ch7.js     模式一：選修物理 II 功與能量
+    drills/energy-T～L.js    模式二：選修物理 II 功與能量（作功、功能原理、功率、守恆、圓周、彈簧、引力位能）
     drills/review-DE.js      模式二：週期運動總複習擴充（D27 起、E36 起）
     exams/index.js           模式三：考卷與專題
   engine/
