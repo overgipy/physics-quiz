@@ -1,6 +1,6 @@
 // 判分：單選、多選、填充、受力圖、排序、找錯誤、選圖；題組逐小題判分。
+import { near } from './generator.js';
 export const rank = q => q.opts.map((o, i) => i).sort((a, b) => q.opts[b].key - q.opts[a].key);
-const near = (a, b) => Math.abs(a - b) <= Math.max(.0051, .01 * Math.abs(b));
 export const isSet = q => q.kind === 'multi' || q.kind === 'force';
 export const judge = (q, sel) => {
   if (!ready(q, sel)) return { ok: false, why: '' };

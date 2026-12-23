@@ -21,10 +21,14 @@ export const rng = seed => { let a = seed >>> 0; const f = () => { a = a + 0x6D2
   return { f, int: (a, b) => a + Math.floor(f() * (b - a + 1)), pick: l => l[Math.floor(f() * l.length)], mix: l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(f() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; } }; };
 export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
+// 不同算法得到同一個錯誤數值時（以判分容許誤差為準）合併說明，避免只顯示其中一條
+export const near = (a, b) => Math.abs(a - b) <= Math.max(.0051, .01 * Math.abs(b));
+const merge = l => l.reduce((o, [x, w]) => { const h = o.find(m => near(x, m[0]) || near(m[0], x)); if (!h) o.push([x, w]); else if (!h[1].includes(w)) h[1] += '也可能是：' + w; return o; }, []);
+
 // 把題庫寫法整理成統一格式；無法成題時回傳 null，由 make 換一組數字
 const build = (o, r, asFill) => {
   const q = { kind: o.kind || (o.pic ? 'pic' : 'one'), q: o.q, fig: o.fig || '', why: o.why, ans: o.ans, u: o.u || '', v: o.v };
-  if (q.kind === 'fill') { if (!(o.ans > 0)) return null; q.miss = o.miss.filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans && Math.abs(m[0] - o.ans) > .011); return q; }
+  if (q.kind === 'fill') { if (!(o.ans > 0)) return null; q.miss = merge(o.miss.filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans && Math.abs(m[0] - o.ans) > .011)); return q; }
   // fix：講義原題的選項，原順序呈現；重練時洗牌
   if (q.kind === 'multi' && o.fix) { q.opts = o.fix.map(x => ({ t: x[0], ok: !!x[1], why: x[2] })); if (!q.opts.some(x => x.ok)) return null; if (!r.first) q.opts = r.mix(q.opts); return q; }
   if (q.kind === 'multi') { const k = r.int(2, Math.min(3, o.yes.length)); q.opts = r.mix([...r.mix(o.yes).slice(0, k).map(x => ({ t: x[0], why: x[1], ok: true })), ...r.mix(o.no).slice(0, 5 - k).map(x => ({ t: x[0], why: x[1] }))]); return q; }
@@ -33,7 +37,7 @@ const build = (o, r, asFill) => {
   if (q.kind === 'step') { q.opts = o.steps.map((t, i) => ({ t, ok: i === o.wrong, why: i === o.wrong ? o.fix : i > o.wrong ? '這一步是沿用前面的錯誤，並不是最早出錯的地方。' : '這一步是正確的。' })); return q; }
   const seen = new Set([o.ok]), bad = o.bad.filter(b => !seen.has(b[0]) && seen.add(b[0]));
   if (bad.length < 3) return null;
-  if (asFill && o.ans !== undefined && Math.abs(o.ans - +o.ans.toFixed(2)) < 1e-9) return { ...q, kind: 'fill', u: o.ok.split(' ').slice(1).join(' '), miss: bad.map(b => [parseFloat(b[0]), b[1]]).filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans) };
+  if (asFill && o.ans !== undefined && Math.abs(o.ans - +o.ans.toFixed(2)) < 1e-9) return { ...q, kind: 'fill', u: o.ok.split(' ').slice(1).join(' '), miss: merge(bad.map(b => [parseFloat(b[0]), b[1]]).filter(m => Math.abs(m[0] - o.ans) > .02 * o.ans)) };
   q.opts = r.mix([{ t: o.ok, ok: true, why: '' }, ...bad.slice(0, 3).map(b => ({ t: b[0], why: b[1] }))]);
   return q;
 };

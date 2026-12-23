@@ -38,7 +38,7 @@ for(const it of c.B[0].items){const u=new Set();let mt=0,stop=false;
    if(q.ans!==undefined){const f=q.v?.c?Kc[q.v.c]:K[it.id];if(!f){E('缺驗算');break}
     const e=f(q.v);if(Math.abs(e-q.ans)>2e-3*Math.max(1,e)){E('答案 '+e);break}
     if(q.opts){const sh=parseFloat(q.opts.find(o=>o.ok).t);if(Math.abs(e-sh)>.006+2e-3*e){E('顯示');break}}
-    if(q.kind==='fill'){if(!c.E.judge(q,String(+q.ans.toFixed(2))).ok){E('填充');break}if(q.miss.some(m=>c.E.judge(q,String(m[0])).ok)){E('迷思值被判對');break}}}
+    if(q.kind==='fill'){if(!c.E.judge(q,String(+q.ans.toFixed(2))).ok){E('填充');break}if(q.miss.some(m=>c.E.judge(q,String(m[0])).ok)){E('迷思值被判對');break}if(q.miss.some((m,a)=>q.miss.some((k,b)=>b<a&&c.E.near(m[0],k[0])))){E('常見錯誤重複');break}}}
    if(it.id==='D7'&&s<8){const P=q.opts.map(o=>{const[,m,k]=o.t.match(/m＝(\S+) kg、k＝(\S+) N/);return per(+m,+k)}),r=c.E.rank(q);if(r.some((x,i)=>i&&P[r[i-1]]<=P[x])){E('排序');break}}
    if(q.kind==='order'){const r=c.E.rank(q);if(!c.E.judge(q,r).ok||c.E.judge(q,[...r].reverse()).ok){E('排序評分');break}}
    if(it.id==='D5'){const o=parseFloat(q.opts.find(o=>o.ok).t),w=2*Math.PI/q.v.t,d=(Math.sin(w*(o+1e-5))-Math.sin(w*(o-1e-5)))/2e-5/w;if(Math.abs(d-q.v.dir)>1e-3){E('D5');break}}
