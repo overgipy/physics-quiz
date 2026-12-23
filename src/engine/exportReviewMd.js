@@ -1,7 +1,7 @@
 // 匯出審題稿：每型一例，圖改為文字描述。瀏覽器與 node（test/export.js）共用。
 import { make, KIND } from './generator.js';
 import { rank } from './evaluator.js';
-const LV = { 1: '基礎', 2: '進階' }, L = 'ABCDE';
+const LV = { 1: '基礎', 2: '進階' }, L = 'ABCDEFGHIJKLM';
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', plain = s => s.replace(/<sup>(.*?)<\/sup>/g, (_, x) => /^[\d−]+$/.test(x) ? [...x].map(c => c === '−' ? '⁻' : SUP[c]).join('') : `^(${x})`).replace(/<sub>(.*?)<\/sub>/g, '_$1');
 const tb = s => s.replace(/<table>.*?<\/table>/g, t => '\n\n' + [...t.matchAll(/<tr>(.*?)<\/tr>/g)].map((m, i) => { const x = [...m[1].matchAll(/<t[hd]>(.*?)<\/t[hd]>/g)].map(y => y[1]); return `| ${x.join(' | ')} |` + (i ? '' : '\n|' + x.map(() => ' --- |').join('')); }).join('\n') + '\n\n').replace(/<\/?b>/g, '**').replace(/<sub>(.*?)<\/sub>/g, '_$1');
 const alt = s => (s || '').match(/aria-label="([^"]*)/)?.[1];

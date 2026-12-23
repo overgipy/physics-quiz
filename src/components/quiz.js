@@ -15,7 +15,7 @@ export const bag = [];
 const more = q => { const v = videos[q.id], a = animIds.includes(q.id) ? `<div class="an"><button data-a="anim" data-v="${bag.push(q) - 1}">看動畫</button></div>` : ''; return a + [v || []].flat().map(v => `<p class="sim"><a href="${v.url}" target="_blank" rel="noopener">${v.c ? '觀念影片' : '看老師講解'}：${v.t}</a></p>`).join('') + sim(q); };
 const fig = (q, sel, done) => {                       // 受力圖：把選到的力畫上去
   if (q.kind !== 'force') return q.fig;
-  const a = q.opts.map((o, i) => { const on = sel.includes(i); return on || done && o.ok ? Fig.arrow(o.ar, done ? (o.ok ? '#00e676' : '#ff6b84') : '#ffcc00', 'ABCDE'[i]) : ''; }).join('');
+  const a = q.opts.map((o, i) => { const on = sel.includes(i); return on || done && o.ok ? Fig.arrow(o.ar, done ? (o.ok ? '#00e676' : '#ff6b84') : '#ffcc00', 'ABCDEFGHIJKLM'[i]) : ''; }).join('');
   return q.fig.replace('<g class="arrs"></g>', `<g>${a}</g>`);
 };
 const tag = q => q.src ? `${q.src}　${q.name}` : `${q.id}　${q.sec}`;
@@ -26,7 +26,7 @@ export const opts = (q, sel, done) => {
   return `<div class="os ${q.kind === 'pic' ? 'pics' : ''}">${q.opts.map((o, i) => {
     const on = Array.isArray(sel) ? sel.includes(i) : sel === i, pos = q.kind === 'order' ? sel.indexOf(i) + 1 : 0; let c = '', sub = '';
     if (done) { if (rk) { const p = rk.indexOf(i) + 1; c = p === pos ? 'ok' : 'no'; sub = `正確名次：第 ${p}`; } else { c = o.ok ? (isSet(q) && !on ? 'miss' : 'ok') : on ? 'no' : ''; if (isSet(q)) sub = (o.ok ? '○ ' : '✕ ') + o.why; } }
-    return `<button data-a="sel" data-v="${i}" aria-pressed="${on}" ${done ? 'disabled' : ''} class="${c}">${q.kind === 'order' ? `<i class="bx">${pos || ''}</i>` : q.kind === 'multi' ? `<i class="bx">${on ? '✓' : ''}</i>` : `<b>${q.kind === 'step' ? '步驟 ' + (i + 1) : 'ABCDE'[i]}</b>`}<span>${o.t}${sub ? `<small>${sub}</small>` : ''}</span></button>`; }).join('')}</div>`;
+    return `<button data-a="sel" data-v="${i}" aria-pressed="${on}" ${done ? 'disabled' : ''} class="${c}">${q.kind === 'order' ? `<i class="bx">${pos || ''}</i>` : q.kind === 'multi' ? `<i class="bx">${on ? '✓' : ''}</i>` : `<b>${q.kind === 'step' ? '步驟 ' + (i + 1) : 'ABCDEFGHIJKLM'[i]}</b>`}<span>${o.t}${sub ? `<small>${sub}</small>` : ''}</span></button>`; }).join('')}</div>`;
 };
 const idx = q => q.opts.findIndex(o => o.ok);
 export const right = q => q.kind === 'fill' ? `${+q.ans.toFixed(q.dp || 2)} ${q.u}` : q.kind === 'order' ? rank(q).map((i, k) => `（${k + 1}）${q.opts[i].t}`).join('<br>') : isSet(q) ? q.opts.filter(o => o.ok).map(o => o.t).join('；') : q.kind === 'pic' ? '圖 ' + 'ABCD'[idx(q)] : q.kind === 'step' ? '步驟 ' + (idx(q) + 1) : q.opts[idx(q)].t;
