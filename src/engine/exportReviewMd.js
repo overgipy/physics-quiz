@@ -2,7 +2,7 @@
 import { make, KIND } from './generator.js';
 import { rank } from './evaluator.js';
 const LV = { 1: '基礎', 2: '進階' }, L = 'ABCDE';
-const tb = s => s.replace(/<table>.*?<\/table>/g, t => '\n\n' + [...t.matchAll(/<tr>(.*?)<\/tr>/g)].map((m, i) => { const x = [...m[1].matchAll(/<t[hd]>(.*?)<\/t[hd]>/g)].map(y => y[1]); return `| ${x.join(' | ')} |` + (i ? '' : '\n|' + x.map(() => ' --- |').join('')); }).join('\n') + '\n\n').replace(/<\/?b>/g, '**');
+const tb = s => s.replace(/<table>.*?<\/table>/g, t => '\n\n' + [...t.matchAll(/<tr>(.*?)<\/tr>/g)].map((m, i) => { const x = [...m[1].matchAll(/<t[hd]>(.*?)<\/t[hd]>/g)].map(y => y[1]); return `| ${x.join(' | ')} |` + (i ? '' : '\n|' + x.map(() => ' --- |').join('')); }).join('\n') + '\n\n').replace(/<\/?b>/g, '**').replace(/<sub>(.*?)<\/sub>/g, '_$1');
 const alt = s => (s || '').match(/aria-label="([^"]*)/)?.[1];
 const one = q => {
   let f = q.stem ? '' : alt(q.fig), o = '';
@@ -12,7 +12,7 @@ const one = q => {
   if (q.kind === 'fill') o += `正解：${+q.ans.toFixed(2)} ${q.u}\n\n` + q.miss.map(m => `- 常見錯誤 ${+m[0].toFixed(2)}：${m[1]}`).join('\n') + '\n';
   else if (q.kind === 'order') o += q.opts.map((x, i) => `- ${L[i]}. ${x.t}`).join('\n') + `\n\n正解順序：${rank(q).map(i => L[i]).join('→')}\n`;
   else o += q.opts.map((x, i) => `- ${q.kind === 'step' ? '步驟 ' + (i + 1) : L[i]}. ${q.kind === 'pic' ? '（圖形：' + alt(x.t) + '）' : tb(x.t).trim()}${x.ok ? '　【正解】' : ''}${x.why ? '　說明：' + x.why : ''}`).join('\n') + '\n';
-  return o + `\n原理：${q.why[0]}\n\n推理：${q.why[1]}\n`;
+  return o + `\n原理：${q.why[0]}\n\n推理：${tb(q.why[1])}\n`;
 };
 export const reviewMd = (title, items, lecture) => {
   let o = `# 李捷物理題庫 審題稿：${title}

@@ -74,3 +74,4 @@ dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);bord
   .hd,.f,.sec,.foot,.tabs,.modes,.st{max-width:800px;margin-inline:auto}main>.go,.after{max-width:800px;margin-inline:auto;display:flex;justify-content:center;align-items:center}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+sub{font-size:.7em;line-height:0}
