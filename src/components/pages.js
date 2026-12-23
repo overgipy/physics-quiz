@@ -1,0 +1,44 @@
+// 首頁與三個模式的選單頁。
+import { lectureUnits, drillUnits, lectures, drills } from '../data/curriculum.js';
+import { exams } from '../data/exams/index.js';
+import { lecState, mastered, masOf, load, MASTER } from '../engine/storage.js';
+import { btn, LV } from './quiz.js';
+export const TY = ['觀念', '計算', '圖表', '實驗', '題組'];
+const meter = (a, b) => `<div class="meter" role="img" aria-label="完成 ${a}，共 ${b}"><i style="width:${b ? a / b * 100 : 0}%"></i></div>`;
+const cnt = (l, f) => l.filter(f).length, okL = x => lecState(x.id) === 'ok', okM = x => mastered(x.id);
+const mode = (v, no, t, d, a, b, w) => `<button class="mode" data-a="go" data-v="${v}"><b class="no">${no}</b><span><strong>${t}</strong><small>${d}</small>${b ? meter(a, b) + `<small class="num">${w} ${a} / ${b}</small>` : ''}</span></button>`;
+
+export const home = () => `<div class="hd"><h1>李捷物理題庫</h1><p class="dim">先把上課範例重做一遍，再用變化題練熟，最後計時測驗。</p></div>
+  <nav class="modes">
+  ${mode('lec', 1, '講義範例重練', '重做上課講義的範例，答錯會換數字再練', cnt(lectures, okL), lectures.length, '已精熟')}
+  ${mode('drill', 2, '變化題反覆訓練', '題型不變、數字每次不同，練到連對三次', cnt(drills, okM), drills.length, '已熟練')}
+  ${mode('exam', 3, '模考與專題', '整卷作答，交卷後才看解析，可限時', 0, 0)}
+  </nav>
+  <p class="dim foot">作答紀錄只存在這台裝置。重力加速度一律取 10 m/s²。</p>
+  ${location.hash === '#review' ? `<section class="f"><h2>給老師：審題模式</h2><p class="dim">逐題檢視題目、選項說明與解析，並標記通過或待修改。</p><div class="row" style="margin-top:12px">${btn('review', 'lec', `審講義範例（${lectures.length}）`)}${btn('review', 'drill', `審變化題（${drills.length}）`)}</div></section>` : ''}`;
+
+const ST = { '': ['未作答', ''], redo: ['待重練', 'redo'], ok: ['已精熟', 'ok'] };
+export const lecture = S => {
+  const u = lectureUnits.find(x => x.id === S.unit) || lectureUnits[0];
+  return `<div class="hd"><h1>講義範例重練</h1><p class="dim">第一次用講義原題。答錯會標成「待重練」，下次換數字，答對才算「已精熟」。</p></div>
+  <div class="row tabs">${lectureUnits.map(x => btn('unit', x.id, `${x.title}<small>${x.book}・${cnt(x.items, okL)}/${x.items.length}</small>`, x === u)).join('')}</div>
+  ${u.secs.map(s => { const l = u.items.filter(x => x.sec === s), a = cnt(l, okL), rest = l.length - a, id = l[0].id, open = S.open === undefined ? s === u.secs.find(z => u.items.some(x => x.sec === z && !okL(x))) : S.open.includes(id); return `<details class="sec" data-sec="${id}" ${open ? 'open' : ''}><summary><span>${s}</span><span class="num">${a}/${l.length}</span></summary>${meter(a, l.length)}
+    ${rest ? btn('lecrun', id, `依序作答未精熟的 ${rest} 個範例`, undefined, 'go slim') : '<p class="dim">這一節的範例都已精熟。</p>'}
+    <ul class="ex">${l.map(x => { const [t, c] = ST[lecState(x.id)]; return `<li><button data-a="lecone" data-v="${x.id}"><span><b>${x.src.split(' ').slice(1).join(' ')}</b>　${x.name}<small>講義 p.${x.page}</small></span><em class="${c}">${t}</em></button></li>`; }).join('')}</ul></details>`; }).join('')}`;
+};
+
+export const drillPool = set => drills.filter(x => set.lv.includes(x.lv) && set.ty.includes(x.type) && set.sec.includes(x.sec) && !(set.weak && mastered(x.id)));
+export const drill = S => {
+  const s = S.set, p = drillPool(s), hist = load('lj-hist', []);
+  return `<div class="hd"><h1>變化題反覆訓練</h1><p class="dim">同一題型連對 ${MASTER} 次算熟練，答錯就重新累計。</p></div>
+  ${drillUnits.map(u => `<section class="f"><h2>${u.book}　${u.title}</h2><div class="secs">${u.secs.map(x => { const l = u.items.filter(t => t.sec === x); return btn('sec', x, `<span>${x}</span><span class="dim num">熟練 ${cnt(l, okM)}/${l.length}</span>`, s.sec.includes(x)); }).join('')}</div></section>`).join('')}
+  <section class="f"><h2>題目類型</h2><div class="row">${TY.map(x => btn('ty', x, x, s.ty.includes(x))).join('')}</div></section>
+  <section class="f"><h2>難度</h2><div class="row">${[1, 2].map(x => btn('lv', x, LV[x], s.lv.includes(x))).join('')}</div></section>
+  <section class="f"><h2>範圍</h2><div class="row">${btn('weak', 0, '全部題型', !s.weak)}${btn('weak', 1, '只練還沒熟練的', !!s.weak)}</div></section>
+  <section class="f"><h2>題數</h2><div class="row">${[5, 10, 20, 40].map(x => btn('n', x, x + ' 題', s.n === x)).join('')}</div></section>
+  <button class="go" data-a="start" ${p.length ? '' : 'disabled'}>${p.length ? `開始作答 ${s.n} 題` : '這個組合沒有題目，請多選一項'}</button>
+  <p class="dim foot">${p.length ? `符合 ${p.length} 種題型：基礎 ${cnt(p, x => x.lv === 1)}、進階 ${cnt(p, x => x.lv === 2)}。` : ''}${hist.length ? `最近成績：${hist.slice(-5).map(b => `${b[0]}/${b[1]}`).join('、')}` : ''}</p>`;
+};
+export const exam = S => `<div class="hd"><h1>模考與專題</h1><p class="dim">作答中可以前後跳題，交卷後一次看成績與解析。</p></div>
+  <section class="f"><h2>計時方式</h2><div class="row">${btn('timed', 1, '限時', S.timed)}${btn('timed', 0, '不限時', !S.timed)}</div></section>
+  ${[...new Set(exams.map(x => x.group))].map(g => `<section class="f"><h2>${g}</h2><ul class="ex">${exams.filter(x => x.group === g).map(x => `<li><button data-a="exrun" data-v="${x.id}"><span><b>${x.title}</b><small>${x.desc}</small></span><em>${S.timed ? x.mins + ' 分鐘' : '開始'}</em></button></li>`).join('')}</ul></section>`).join('')}`;

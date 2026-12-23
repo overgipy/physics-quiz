@@ -1,0 +1,1 @@
+{"name":"lijie-physics-quiz","private":true,"type":"module","scripts":{"test":"node test/drills.test.js && node test/lectures.test.js","export":"node test/export.js","dev":"python3 -m http.server 8000"}}

@@ -1,0 +1,50 @@
+# 李捷物理題庫
+
+高中選修物理互動題庫，分三個模式：講義範例重練、變化題反覆訓練、模考與專題。純靜態網站，不需建置，直接放 GitHub Pages。
+
+## 目錄
+
+```
+index.html
+src/
+  App.js                     狀態與流程
+  styles.css
+  data/
+    curriculum.js            冊別、章節登記（新增章節從這裡開始）
+    lectures/ch4.js, ch5.js  模式一：講義範例，每節一個 unit
+    drills/newton-A～E.js    模式二：86 種變化題
+    exams/index.js           模式三：考卷與專題
+  engine/
+    generator.js             亂數、出題、選項去重
+    evaluator.js             各題型判分
+    storage.js               localStorage 紀錄
+    exportReviewMd.js        匯出審題稿
+  components/                選單、作答、插圖
+test/                        驗算與匯出
+```
+
+## 新增題目
+
+每一題是一個 `make(r)` 函式，回傳：`q` 題幹、`ok` 正解、`bad` [[錯誤選項, 說明]…]、`why` [原理, 推理]。
+
+- 填充：`...fill(正解, '單位', [[常見錯誤值, 說明]…])`；數值單選：`...num(...)`，參數相同。
+- 題組：回傳 `{ stem, fig, parts: [小題…] }`。
+- 講義範例：`u.add(範例號, 頁碼, 類型, 名稱, make)`，以 `r.first` 分辨講義原題與換數字版。
+- 變化題：`add(編號, 0, 類型, 難度, 名稱, 模擬實驗, make)`。編號請勿更動，學生的熟練度紀錄以它為準。
+- 考卷：在 `exams/index.js` 加一筆，用 `ids` 指定題型或用 `pick` 依條件抽題。
+
+`v` 放驗算要用的數值，並在 `test/` 補上獨立算法。
+
+## 指令
+
+```
+npm test          驗算全部題目
+npm run dev       本機預覽 http://localhost:8000（直接雙擊 index.html 無法執行）
+npm run export    產生審題稿 .md
+```
+
+## 部署
+
+GitHub 專案 Settings → Pages → Deploy from a branch → `main` / `(root)`。推上 main 後會自動更新。
+
+老師審題：網址後面加 `#review`。這只是隱藏入口，不是密碼。

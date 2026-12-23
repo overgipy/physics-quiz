@@ -1,0 +1,22 @@
+// 課程地圖：冊別 → 章 → 子主題。新增章節時在這裡登記，介面會自動出現。
+import A from './drills/newton-A.js';
+import B from './drills/newton-B.js';
+import C from './drills/newton-C.js';
+import D from './drills/newton-D.js';
+import E from './drills/newton-E.js';
+import ch4 from './lectures/ch4.js';
+import ch5 from './lectures/ch5.js';
+
+const secs = items => [...new Set(items.map(x => x.sec))];
+// 模式一：講義範例（以講義單元分類）
+export const lectureUnits = [
+  { id: 'phy1-ch4', book: '選修物理 I', title: '牛頓運動定律', items: ch4, secs: secs(ch4) },
+  { id: 'phy1-ch5', book: '選修物理 I', title: '週期運動', items: ch5, secs: secs(ch5) },
+];
+// 模式二：變化題
+const newton = [...A, ...B, ...C, ...D, ...E];
+export const drillUnits = [
+  { id: 'phy1-newton', book: '選修物理 I', title: '牛頓運動定律及應用', items: newton, secs: secs(newton) },
+];
+export const drills = drillUnits.flatMap(u => u.items), lectures = lectureUnits.flatMap(u => u.items);
+export const SIM = { base: 'https://overgipy.github.io/GP-Physics/', name: { 'newton-second-law': '牛頓第二定律實驗', elevator: '電梯中的視重', friction: '摩擦係數的測定', atwood: '阿特午機與連體運動', oscillation: '彈簧振子與單擺', 'conical-pendulum': '錐動擺', 'force-table': '三力平衡：力桌實驗' } };
