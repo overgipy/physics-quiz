@@ -7,6 +7,7 @@ const KEY = { '6-1-3': 0, '6-1-5': 0, H9: 0, K3: 0, P4: 0, '1-1-8': 0, P11: 0, P
 const auto = new Set(autoIds);
 let bad = 0, c = 0, f = 0; const E = (...a) => { bad++; console.log(...a); };
 for (const id of [...animIds, ...Object.keys(videos)]) if (!all[id]) E('沒有這個題號', id);
+for (const id of Object.keys(all)) if (!animIds.includes(id)) E('沒有動畫', id);
 for (const id of animIds) for (let s = 0; s < 40; s++) { const qs = make(all[id], s * 7331 + 1, false, s === 0 && !!all[id].src), a = animOf(qs[0]); if (!(a.dur > 0)) { E('時間', id); break; }
   let r = 0; for (let i = 0; i <= 10; i++) { const x = frameSvg(a, a.dur * i / 10); f++; if (/NaN|undefined|Infinity|null/.test(x)) { E('畫面', id, i, x.match(/.{50}(NaN|undefined|Infinity|null)/)?.[0], JSON.stringify(qs[0].av)); r = 1; break; } } if (r) break;
   if (id === 'R15') { const w = qs[0].opts.find(o => o.ok).t.includes('逆時針'); if (w !== a.key > 0) { E('旋轉方向', id); break; } }

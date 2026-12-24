@@ -14,6 +14,7 @@ import optics from './anim/optics.js';
 import elec from './anim/elec.js';
 import cur from './anim/cur.js';
 import mag from './anim/mag.js';
+import mod from './anim/mod.js';
 const USE = {
   '4-2-13': v => ['lift', { seg: [[v.a, v.t1], [0, v.t2], [-v.a, v.t1]] }], A36: v => ['lift', { seg: [[v.a, v.t1], [-v.b, v.t2]] }], A37: v => ['lift', { seg: [[-v.v / v.a, v.a], [0, v.H / v.v - (v.a + v.b) / 2], [v.v / v.b, v.b]] }],
   '4-3-9': v => ['land', v.p ? { p: v.p, q: v.q, h: v.h } : { p: 2, q: 1, h: 1.5 }], C22: v => ['land', { p: v.p, q: v.q, h: v.h, h0: v.h }], '4-3-10': v => ['movable', { p: v.p, q: v.q }],
@@ -220,7 +221,7 @@ const USE = {
   '7-4-7': () => { const P = ode(p => [1 - 32 * Math.max(0, p - .75), 0], [0, 0, 0, 0], 1.62).filter((p, i, A) => A.slice(0, i + 1).every(q => q[2] >= -1e-9)), a = rad(30); return cktA(t => { const [p, , u] = at(P, t), q = z => [-2.6 + 4.4 * z * Math.cos(a), 1.5 - 4.4 * z * Math.sin(a)], N = [Math.sin(a), Math.cos(a)], of = ([x, y], k) => [x + N[0] * k, y + N[1] * k], e = Math.max(.75, p) + .03, Us = 16 * Math.max(0, p - .75) ** 2; return [['f', [q(0), q(1.25), [q(0)[0], q(1.25)[1]]]], ['l', ...of(q(1.25), 0), ...of(q(1.25), .55), 'W', 5], ['z', ...of(q(e), .28), ...of(q(1.25), .28), 6, 'C'], ['d', ...of(q(p), .28), 9, 'Y'], ...vb(2.9, -1.1, [[1 - p, 'C', '重力'], [u * u / 2, 'Y', '動能'], [Us, 'R', '彈力']], 2.7, .6)]; }, t => t < .7 ? '下滑：重力位能轉為動能。' : t < .97 ? '接觸彈簧後仍先加速一小段，再減速；彈力位能快速增加。' : '最低點：動能為零，減少的重力位能全部變成彈力位能（圖中長度為示意）。', { h: 220, box: [-2.7, 5.7, -1.4, 2] }); },
   X7: () => { const K = [[0, 3], [1.6, 1.8], [3.6, 0], [5.6, 1.1]], Y0 = x => { let i = 0; while (i < 2 && x > K[i + 1][0]) i++; const [a, p] = K[i], [b, q] = K[i + 1], u = Math.max(0, Math.min(1, (x - a) / (b - a))), m = [0, -.65, 0, .55], d = b - a; return (2 * u ** 3 - 3 * u * u + 1) * p + (u ** 3 - 2 * u * u + u) * d * m[i] + (-2 * u ** 3 + 3 * u * u) * q + (u ** 3 - u * u) * d * m[i + 1]; }, X = [.02]; while (X.at(-1) < 5.6 && X.length < 4000) { const x = X.at(-1), s = (Y0(x + .01) - Y0(x - .01)) / .02; X.push(x + Math.sqrt(2 * Math.max(.02, 3.02 - Y0(x)) / (1 + s * s)) * .01); } return cktA(t => { const x = Math.min(5.6, X[Math.floor(t * (X.length - 1))]), y = Y0(x); return [['p', curve(Y0, 0, 5.6, 80), 'W', 3], ...K.map(([a, b], i) => ['t', a, b, 'ABCD'[i], M, 'middle', i ? 0 : -12, i ? 18 : 5]), ['d', x, y + .16, 7, 'Y'], ...vb(6.6, 0, [[y / 3, 'C', 'U'], [1 - y / 3, 'Y', 'K']], 3, .6)]; }, t => t < .6 ? '光滑曲面：位能減少多少，動能就增加多少。' : '動能只看高度差：最低的 C 點動能最大；力學能處處相同。', { h: 210, box: [-.4, 8.6, -.6, 3.3] }); },
 };
-const NEW = Object.assign({}, kin, plane, stat, newton, circ, grav, mom, energy, colgas, wave, optics, elec, cur, mag);
+const NEW = Object.assign({}, kin, plane, stat, newton, circ, grav, mom, energy, colgas, wave, optics, elec, cur, mag, mod);
 Object.assign(USE, NEW);
 export const autoIds = Object.keys(NEW);
 export const animIds = Object.keys(USE);

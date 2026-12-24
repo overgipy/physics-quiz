@@ -7,7 +7,6 @@ import { reviewMd } from './engine/exportReviewMd.js';
 import { lectures, drills, lectureUnits, drillUnits } from './data/curriculum.js';
 import { exams } from './data/exams/index.js';
 import { card, opts, feedback, recap, reviewOne, btn, esc, bag } from './components/quiz.js';
-import { mount } from './components/anim.js';
 import * as P from './components/pages.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x]));
@@ -29,6 +28,9 @@ const quiz = () => {
   return `<div class="split"><div>${card(q, sel, done)}</div><div>${opts(q, sel, done)}${done ? feedback(q, sel) + `<button class="go" data-a="next">${r.i + 1 < r.qs.length ? (r.mode === 'lec' && q.part === q.of || r.mode === 'lec' && !q.part ? '下一個範例' : '下一題') : '看結果'}</button>` : `<button class="go" id="chk" data-a="check" ${ready(q, sel) ? '' : 'disabled'}>確認答案</button>`}</div></div>`;
 };
 // 模考成績單：總分、各單元得分、弱點子主題、逐題解析
+// 動畫的程式較大，畫面出現後才在背景載入
+const anim = () => import('./components/anim.js');
+if (typeof window !== 'undefined') setTimeout(() => anim().catch(() => {}), 1500);
 const examEnd = (r, all, oks, k, n) => {
   const pt = l => Math.round(l.reduce((s, x) => s + credit(x[0], x[1]), 0) / l.length * 100), bar = (t, l) => { const p = pt(l); return `<div class="pb${p < WEAK ? ' lo' : ''}"><span>${t}</span><div><i style="width:${p}%"></i></div><span class="num">${p}%</span></div>`; };
   const us = drillUnits.map(u => [u, all.filter(x => unitOf[x[0].id] === u)]).filter(x => x[1].length), secs = [...new Set(r.qs.map(q => q.sec))].map(s => [s, all.filter(x => x[0].sec === s)]), weak = secs.filter(x => pt(x[1]) < WEAK).sort((a, b) => pt(a[1]) - pt(b[1])), blankN = r.qs.filter((q, i) => !ready(q, r.sel[i])).length; r.weak = weak.map(x => x[0]);
@@ -131,7 +133,7 @@ const act = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
-  if (b.dataset.a === 'anim') return mount(b.parentElement, bag[b.dataset.v]);
+  if (b.dataset.a === 'anim') { const el = b.parentElement, q = bag[b.dataset.v]; b.textContent = '載入中…'; anim().then(m => m.mount(el, q)).catch(() => { b.textContent = '載入失敗，再按一次'; }); return; }
   const { a, v } = b.dataset; if (act[a](v)) return;
   save('lj-set2', S.set); draw(); document.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true });
 document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view === 'drill') S.uo = [...document.querySelectorAll('details.un[open]')].map(d => d.dataset.u); }, true);
