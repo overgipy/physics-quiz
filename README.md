@@ -57,7 +57,7 @@ test/                        驗算與匯出（keys/*.js 是各章的獨立驗�
 ## 詳解動畫與影片
 
 - 影片：在 `src/data/videos.js` 加上題號與 YouTube 代碼。
-- 動畫：`src/components/anim.js` 的 `tpl` 是共用樣板，`USE` 指定哪些題號使用、如何代入該題數字。沒列入的題目不會出現「看動畫」。
+- 動畫：共用樣板在 `src/components/animKit.js`，題號對照在 `src/components/anim.js` 的 `USE` 與 `src/components/anim/` 各章檔案。沒列入的題目不會出現「看動畫」。`anim/` 內的動畫若回傳 `key`，測試會自動核對它等於該題的答案。沒有使用題目數值的動畫（函式沒有參數），播放器會標示「觀念示意動畫」。
 
 ## 指令
 

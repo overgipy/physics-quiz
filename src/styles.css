@@ -76,6 +76,6 @@ dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);bord
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 sub{font-size:.7em;line-height:0}
 .an{margin-top:16px;font-family:"Noto Sans TC",sans-serif}.an>button{border-color:var(--c);color:var(--c)}
-.say{font-size:16px;min-height:3.3em;margin-top:10px}.ctl{display:flex;align-items:center;gap:10px;margin-top:4px}.ctl button{min-width:76px}.ctl input{flex:1;accent-color:var(--c);height:32px}.ctl span{font-size:14px;color:var(--dim);min-width:4.5em;text-align:right}
+.say{font-size:16px;min-height:3.3em;margin-top:10px}.ctl{display:flex;align-items:center;gap:10px;margin-top:4px}.ctl button{min-width:76px}.ctl input{flex:1;accent-color:var(--c);height:32px}.ctl span{font-size:14px;color:var(--dim);min-width:4.5em;text-align:right}.demo{font-size:14px;color:var(--dim);margin-top:6px}
 .pb.lo i{background:var(--y)}.pb.lo .num{color:var(--y)}
 .bk{margin-bottom:10px}.bkh{margin:18px 0 4px;font-size:16px;color:var(--dim);font-weight:400}.un summary{display:flex;justify-content:space-between;gap:10px;list-style:none;font-weight:700}.un summary::-webkit-details-marker{display:none}.un summary::before{content:"▸";color:var(--dim)}.un[open] summary::before{content:"▾"}.un summary span:first-of-type{flex:1}.un summary .num{color:var(--dim);font-weight:400}.un summary .num.on{color:var(--c,#00d5ff)}.un .secs{padding-bottom:12px}

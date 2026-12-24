@@ -1,10 +1,12 @@
 // 詳解動畫：題號對照表與播放器。樣板與繪圖函式在 animKit.js。
-import { D, G, A, B, B24, C, GR, L, M, R, T, W, Y, aim, arcE, arcsA, at, atwS, balloon, barsA, bbA, box, brake, circ2, cktA, cn, colB, compA, cycA, dbl, depth, dragA, dvA, flo, fricA, fringe, fxA, genA, halfA, hallA, helixA, incl, induce, ivA, joint, ladr, lampA, lensA, loopT, lvA, magPen, meet, midV, mu3, n, oblq, ode, orbJ, orbQ, pMax, pendE, phoE, phoP, pj, plates, rad, railA, rayUp, recA, rect, refr, ringA, rodA, scat, selA, single, slitW, sn, specA, splitA, splitF, standing, tail, tn, tpl, trav, tub, tube, turnA, two2, twoB, twoC, twoStage, twoTri, vfA, vsumA, wv, curve } from './animKit.js';
+import { D, G, A, B, B24, C, GR, L, M, R, T, W, Y, aim, arcE, arcsA, at, atwS, balloon, barsA, bbA, box, brake, circ2, cktA, cn, colB, compA, cycA, dbl, depth, dragA, dvA, flo, fricA, fringe, fxA, genA, gr, halfA, hallA, helixA, incl, induce, ivA, joint, ladr, lampA, lensA, loopT, lvA, magPen, meet, midV, mu3, n, oblq, ode, orbJ, orbQ, pMax, pendE, phoE, phoP, pj, plates, rad, railA, rayUp, recA, rect, refr, ringA, rodA, scat, selA, single, slitW, sn, specA, splitA, splitF, standing, tail, tn, tpl, trav, tri3, tub, tube, turnA, two2, twoB, twoC, twoStage, twoTri, vb, vfA, vsumA, wv, xs, curve, wr, rz, bt, mt, nd, sw } from './animKit.js';
 import kin from './anim/kin.js';
 import plane from './anim/plane.js';
 import stat from './anim/stat.js';
 import newton from './anim/newton.js';
 import circ from './anim/circ.js';
+import grav from './anim/grav.js';
+import mom from './anim/mom.js';
 const USE = {
   '4-2-13': v => ['lift', { seg: [[v.a, v.t1], [0, v.t2], [-v.a, v.t1]] }], A36: v => ['lift', { seg: [[v.a, v.t1], [-v.b, v.t2]] }], A37: v => ['lift', { seg: [[-v.v / v.a, v.a], [0, v.H / v.v - (v.a + v.b) / 2], [v.v / v.b, v.b]] }],
   '4-3-9': v => ['land', v.p ? { p: v.p, q: v.q, h: v.h } : { p: 2, q: 1, h: 1.5 }], C22: v => ['land', { p: v.p, q: v.q, h: v.h, h0: v.h }], '4-3-10': v => ['movable', { p: v.p, q: v.q }],
@@ -211,7 +213,9 @@ const USE = {
   '7-4-7': () => { const P = ode(p => [1 - 32 * Math.max(0, p - .75), 0], [0, 0, 0, 0], 1.62).filter((p, i, A) => A.slice(0, i + 1).every(q => q[2] >= -1e-9)), a = rad(30); return cktA(t => { const [p, , u] = at(P, t), q = z => [-2.6 + 4.4 * z * Math.cos(a), 1.5 - 4.4 * z * Math.sin(a)], N = [Math.sin(a), Math.cos(a)], of = ([x, y], k) => [x + N[0] * k, y + N[1] * k], e = Math.max(.75, p) + .03, Us = 16 * Math.max(0, p - .75) ** 2; return [['f', [q(0), q(1.25), [q(0)[0], q(1.25)[1]]]], ['l', ...of(q(1.25), 0), ...of(q(1.25), .55), 'W', 5], ['z', ...of(q(e), .28), ...of(q(1.25), .28), 6, 'C'], ['d', ...of(q(p), .28), 9, 'Y'], ...vb(2.9, -1.1, [[1 - p, 'C', '重力'], [u * u / 2, 'Y', '動能'], [Us, 'R', '彈力']], 2.7, .6)]; }, t => t < .7 ? '下滑：重力位能轉為動能。' : t < .97 ? '接觸彈簧後仍先加速一小段，再減速；彈力位能快速增加。' : '最低點：動能為零，減少的重力位能全部變成彈力位能（圖中長度為示意）。', { h: 220, box: [-2.7, 5.7, -1.4, 2] }); },
   X7: () => { const K = [[0, 3], [1.6, 1.8], [3.6, 0], [5.6, 1.1]], Y0 = x => { let i = 0; while (i < 2 && x > K[i + 1][0]) i++; const [a, p] = K[i], [b, q] = K[i + 1], u = Math.max(0, Math.min(1, (x - a) / (b - a))), m = [0, -.65, 0, .55], d = b - a; return (2 * u ** 3 - 3 * u * u + 1) * p + (u ** 3 - 2 * u * u + u) * d * m[i] + (-2 * u ** 3 + 3 * u * u) * q + (u ** 3 - u * u) * d * m[i + 1]; }, X = [.02]; while (X.at(-1) < 5.6 && X.length < 4000) { const x = X.at(-1), s = (Y0(x + .01) - Y0(x - .01)) / .02; X.push(x + Math.sqrt(2 * Math.max(.02, 3.02 - Y0(x)) / (1 + s * s)) * .01); } return cktA(t => { const x = Math.min(5.6, X[Math.floor(t * (X.length - 1))]), y = Y0(x); return [['p', curve(Y0, 0, 5.6, 80), 'W', 3], ...K.map(([a, b], i) => ['t', a, b, 'ABCD'[i], M, 'middle', i ? 0 : -12, i ? 18 : 5]), ['d', x, y + .16, 7, 'Y'], ...vb(6.6, 0, [[y / 3, 'C', 'U'], [1 - y / 3, 'Y', 'K']], 3, .6)]; }, t => t < .6 ? '光滑曲面：位能減少多少，動能就增加多少。' : '動能只看高度差：最低的 C 點動能最大；力學能處處相同。', { h: 210, box: [-.4, 8.6, -.6, 3.3] }); },
 };
-Object.assign(USE, kin, plane, stat, newton, circ);
+const NEW = Object.assign({}, kin, plane, stat, newton, circ, grav, mom);
+Object.assign(USE, NEW);
+export const autoIds = Object.keys(NEW);
 export const animIds = Object.keys(USE);
 export const animOf = q => { const f = USE[q.id]; if (!f) return null; const [k, p] = f(q.av || {}), s = tpl[k](p); return { ...s, tpl: k, demo: !f.length, ...(p.nk ? { key: undefined } : {}) }; };
 export const frameSvg = (s, t) => `<svg viewBox="0 0 320 ${s.h}" role="img" aria-label="${s.say(t)}">${s.frame(t)}</svg>`;
@@ -219,7 +223,7 @@ export const frameSvg = (s, t) => `<svg viewBox="0 0 320 ${s.h}" role="img" aria
 // 在 el 內放入播放器
 export const mount = (el, q) => {
   const s = animOf(q); let t = 0, on = false, last = 0;
-  el.innerHTML = `<div class="stage"></div><p class="say" aria-live="polite"></p><div class="ctl"><button type="button">暫停</button><input type="range" min="0" max="1000" value="0" aria-label="動畫時間"><span class="num"></span></div>`;
+  el.innerHTML = `<div class="stage"></div><p class="say" aria-live="polite"></p><div class="ctl"><button type="button">暫停</button><input type="range" min="0" max="1000" value="0" aria-label="動畫時間"><span class="num"></span></div>${s.demo ? '<p class="demo">觀念示意動畫，未依本題數值繪製。</p>' : ''}`;
   const [st, sy, ct] = el.children, [b, rg, tm] = ct.children;
   const show = () => { st.innerHTML = frameSvg(s, t); const w = s.say(t); if (sy.textContent !== w) sy.textContent = w; rg.value = t / s.dur * 1000; tm.textContent = s.unit ? s.unit(t) : `${t.toFixed(2)} 秒`; b.textContent = on ? '暫停' : t >= s.dur ? '重播' : '播放'; };
   const step = now => { if (!on || !el.isConnected) return; t = Math.min(s.dur, t + (now - last) / 1000 * s.dur / s.real); last = now; if (t >= s.dur) on = false; show(); if (on) requestAnimationFrame(step); };
