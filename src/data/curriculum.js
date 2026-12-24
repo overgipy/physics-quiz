@@ -72,15 +72,18 @@ import y1 from './lectures/vol5-ch1.js';
 import QA from './drills/mod-QA.js';
 import QE from './drills/mod-QE.js';
 import y2 from './lectures/vol5-ch2.js';
+// 〈靜力平衡、不確定度〉講義拆成兩個單元：不確定度（選修物理 I）、靜力平衡（選修物理 II）
+const isUnc = x => x.sec === '不確定度與因次', v1unc = v1ch3.filter(isUnc), v1stat = v1ch3.filter(x => !isUnc(x));
 const secs = items => [...new Set(items.map(x => x.sec))];
 // 模式一：講義範例（以講義單元分類）
 export const lectureUnits = [
+  { id: 'phy1-unc', book: '選修物理 I', title: '不確定度', items: v1unc, secs: secs(v1unc) },
   { id: 'phy1-ch1', book: '選修物理 I', title: '直線運動', items: v1ch1, secs: secs(v1ch1) },
   { id: 'phy1-ch2', book: '選修物理 I', title: '平面運動', items: v1ch2, secs: secs(v1ch2) },
-  { id: 'phy1-ch3', book: '選修物理 I', title: '靜力平衡與不確定度', items: v1ch3, secs: secs(v1ch3) },
   { id: 'phy1-ch4', book: '選修物理 I', title: '牛頓運動定律', items: ch4, secs: secs(ch4) },
   { id: 'phy1-ch5', book: '選修物理 I', title: '週期運動', items: ch5, secs: secs(ch5) },
   { id: 'phy1-ch6', book: '選修物理 I', title: '萬有引力', items: ch6, secs: secs(ch6) },
+  { id: 'phy2-stat', book: '選修物理 II', title: '靜力平衡', items: v1stat, secs: secs(v1stat) },
   { id: 'phy2-ch1', book: '選修物理 II', title: '動量守恆', items: v2ch1, secs: secs(v2ch1) },
   { id: 'phy2-ch7', book: '選修物理 II', title: '功與能量', items: v2ch7, secs: secs(v2ch7) },
   { id: 'phy2-ch8', book: '選修物理 II', title: '碰撞', items: v2ch8, secs: secs(v2ch8) },
@@ -94,13 +97,14 @@ export const lectureUnits = [
 ];
 // 模式二：變化題
 const newton = [...A, ...PA, ...B, ...PB, ...C, ...PC, ...D, ...PD, ...D2, ...E, ...PE, ...E2], gravity = [...H, ...J, ...K], momentum = [...P, ...Q, ...R, ...S], energy = [...ET, ...EU, ...EW, ...EX, ...EY, ...EZ, ...EL], collision = [...CM, ...CN, ...CO], gas = [...GF, ...GI, ...GV];
-const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG], statics = [...KH, ...KI, ...KJ, ...KK], wave = [...WA, ...WB, ...WC, ...WD], optics = [...OA, ...OD], elec = [...SA, ...SD], mag = [...MA, ...MD], cur = [...IA, ...IC], modern = [...QA, ...QE];
+const linear = [...KA, ...KB, ...KC, ...KD], planar = [...KE, ...KF, ...KG], statics = [...KI, ...KJ, ...KK], wave = [...WA, ...WB, ...WC, ...WD], optics = [...OA, ...OD], elec = [...SA, ...SD], mag = [...MA, ...MD], cur = [...IA, ...IC], modern = [...QA, ...QE];
 export const drillUnits = [
+  { id: 'phy1-uncert', book: '選修物理 I', title: '不確定度', items: KH, secs: secs(KH) },
   { id: 'phy1-linear', book: '選修物理 I', title: '直線運動', items: linear, secs: secs(linear) },
   { id: 'phy1-planar', book: '選修物理 I', title: '平面運動', items: planar, secs: secs(planar) },
-  { id: 'phy1-statics', book: '選修物理 I', title: '靜力平衡與不確定度', items: statics, secs: secs(statics) },
   { id: 'phy1-newton', book: '選修物理 I', title: '牛頓運動定律及應用', items: newton, secs: secs(newton) },
   { id: 'phy1-gravity', book: '選修物理 I', title: '萬有引力', items: gravity, secs: secs(gravity) },
+  { id: 'phy2-statics', book: '選修物理 II', title: '靜力平衡', items: statics, secs: secs(statics) },
   { id: 'phy2-momentum', book: '選修物理 II', title: '動量守恆', items: momentum, secs: secs(momentum) },
   { id: 'phy2-energy', book: '選修物理 II', title: '功與能量', items: energy, secs: secs(energy) },
   { id: 'phy2-collision', book: '選修物理 II', title: '碰撞', items: collision, secs: secs(collision) },

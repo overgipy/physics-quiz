@@ -25,7 +25,7 @@ src/
     lectures/vol2-ch9.js     模式一：選修物理 II 氣體（理想氣體方程式、氣體動力論）
     drills/gas-F,I,V.js      模式二：選修物理 II 氣體（方程式、氣室與混合、動力論）
     drills/review-DE.js      模式二：週期運動總複習擴充（D27 起、E36 起）
-    lectures/vol1-ch1～3.js  選修物理 I：直線運動、平面運動、靜力平衡與不確定度（變化題 kin-*.js、stat-*.js，編號 K）
+    lectures/vol1-ch1～3.js  選修物理 I：直線運動、平面運動；ch3 在網站上拆成〈不確定度〉（選修物理 I，直線運動之前）與〈靜力平衡〉（選修物理 II）（變化題 kin-*.js、stat-*.js，編號 K）
     lectures/vol3-ch1、2.js  選修物理 III：波動與聲波、光學（變化題 wave-*.js 編號 W；optics-*.js 編號 O）
     lectures/vol4-ch1、2.js  選修物理 IV：靜電學、電磁學（變化題 elec-*.js 編號 S；mag-*.js 編號 M）
     lectures/vol5-ch1、2.js  選修物理 V：電流與電路、近代物理與原子結構（變化題 cur-*.js 編號 I；mod-*.js 編號 Q）
