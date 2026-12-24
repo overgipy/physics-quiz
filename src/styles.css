@@ -57,7 +57,7 @@ svg text{font:600 14px "Noto Sans TC","PingFang TC",sans-serif}
 .in{display:flex;gap:10px;align-items:center;margin:16px 0;font-size:20px}.in input{flex:1;font-size:22px;background:var(--ctl);border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:54px}.in input:focus{outline:0;border-color:var(--c)}
 .fb{background:var(--card);border-radius:14px;padding:18px;margin:16px 0;font-family:var(--serif)}.fb h2{font-size:21px;margin-bottom:10px;font-family:"Noto Sans TC",sans-serif}
 .fb h3{font:700 15px "Noto Sans TC",sans-serif;color:var(--y);margin-top:12px}.fb h3:first-child{margin-top:0}.sim{margin-top:14px;font-family:"Noto Sans TC",sans-serif}
-ul{padding-left:1.3em}.rc ul,.fb ul{margin:8px 0}.rc li,.fb li{margin:4px 0}.rc{font-family:var(--serif);padding-bottom:12px}
+ul{padding-left:1.3em}.wk{padding-left:1.5em;margin:6px 0}.wk li{margin:8px 0;overflow-wrap:anywhere}.wk li::marker{color:var(--y);font:700 14px "Noto Sans TC",sans-serif}.rc h3{font:700 15px "Noto Sans TC",sans-serif;color:var(--y);margin-top:12px}.rc ul,.fb ul{margin:8px 0}.rc li,.fb li{margin:4px 0}.rc{font-family:var(--serif);padding-bottom:12px}
 table{width:100%;border-collapse:collapse;margin:14px 0 0;font-size:16px;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--y);font-weight:700}
 .grid{margin-top:16px}.grid div{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin-bottom:12px}.grid div button{padding:4px}.grid .has{color:var(--c);border-color:#1f6475}.grid>button{width:100%}
 /* 結果 */

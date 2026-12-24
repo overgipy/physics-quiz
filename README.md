@@ -54,6 +54,8 @@ test/                        驗算與匯出（keys/*.js 是各章的獨立驗�
 
 `v` 放驗算要用的數值，並在 `test/` 補上獨立算法。
 
+逐步計算過程放在 `src/data/steps/`（題號 → 步驟陣列），詳解會以編號列出；沒有寫的題目改顯示 `why` 的第二句。`test/steps.test.js` 會把步驟裡每一條算式重算一次。
+
 ## 詳解動畫與影片
 
 - 影片：在 `src/data/videos.js` 加上題號與 YouTube 代碼。

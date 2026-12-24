@@ -1,6 +1,7 @@
 // 匯出審題稿：每型一例，圖改為文字描述。瀏覽器與 node（test/export.js）共用。
 import { make, KIND, fx } from './generator.js';
 import { rank } from './evaluator.js';
+import { working } from '../data/steps/index.js';
 const LV = { 1: '基礎', 2: '進階' }, L = 'ABCDEFGHIJKLM';
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', plain = s => s.replace(/<sup>(.*?)<\/sup>/g, (_, x) => /^[\d−]+$/.test(x) ? [...x].map(c => c === '−' ? '⁻' : SUP[c]).join('') : `^(${x})`).replace(/<sub>(.*?)<\/sub>/g, '_$1');
 const tb = s => s.replace(/<table>.*?<\/table>/g, t => '\n\n' + [...t.matchAll(/<tr>(.*?)<\/tr>/g)].map((m, i) => { const x = [...m[1].matchAll(/<t[hd]>(.*?)<\/t[hd]>/g)].map(y => y[1]); return `| ${x.join(' | ')} |` + (i ? '' : '\n|' + x.map(() => ' --- |').join('')); }).join('\n') + '\n\n').replace(/<\/?b>/g, '**').replace(/<sub>(.*?)<\/sub>/g, '_$1');
@@ -15,7 +16,7 @@ const one = q => {
   if (q.kind === 'fill') o += `正解：${fx(q.ans, q.dp)} ${q.u}\n\n` + q.miss.map(m => `- 常見錯誤 ${fx(m[0], q.dp)}：${m[1]}`).join('\n') + '\n';
   else if (q.kind === 'order') o += q.opts.map((x, i) => `- ${L[i]}. ${x.t}`).join('\n') + `\n\n正解順序：${rank(q).map(i => L[i]).join('→')}\n`;
   else o += q.opts.map((x, i) => `- ${q.kind === 'step' ? '步驟 ' + (i + 1) : L[i]}. ${q.kind === 'pic' ? '（圖形：' + alt(x.t) + '）' : tb(x.t).trim()}${x.ok ? '　【正解】' : ''}${x.why ? '　說明：' + x.why : ''}`).join('\n') + '\n';
-  return o + `\n原理：${tb(q.why[0])}\n\n推理：${tb(q.why[1])}\n`;
+  const w = working(q); return o + `\n原理：${tb(q.why[0])}\n\n${w.t}：${w.l.length > 1 ? '\n\n' + w.l.map((x, i) => `${i + 1}. ${tb(x)}`).join('\n') : tb(w.l[0])}\n`;
 };
 export const reviewMd = (title, items, lecture) => {
   let o = `# 李捷物理題庫 審題稿：${title}
@@ -28,7 +29,7 @@ export const reviewMd = (title, items, lecture) => {
 2. 題幹條件是否充足、有無歧義，數值是否合理。
 3. 每個錯誤選項（或常見錯誤答案）的說明是否正確。
 4. 「找錯誤」題：標示的步驟是否確實是最早出錯的一步。
-5. 原理與推理是否正確、完整，用語是否符合台灣高中課本，難度是否恰當。
+5. 原理與計算過程是否正確、完整，學生能不能看懂每個數字怎麼來，用語是否符合台灣高中課本，難度是否恰當。
 
 請只列出需要修改的題型，沒有問題的列在最後一行。不確定的請註明「不確定」，不要硬找問題。每題依下列格式回覆：
 

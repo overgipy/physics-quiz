@@ -3,7 +3,9 @@ import { fx, KIND } from '../engine/generator.js';
 import { judge, rank, isSet, ready } from '../engine/evaluator.js';
 import { SIM } from '../data/curriculum.js';
 import { videos } from '../data/videos.js';
+import { working } from '../data/steps/index.js';
 import { Fig } from './diagrams.js';
+const calc = q => { const { t, l } = working(q); return `<h3>${t}</h3>${l.length > 1 ? `<ol class="wk">${l.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p>${l[0]}</p>`}`; };
 export const LV = { 1: '基礎', 2: '進階' };
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const btn = (a, v, t, on, cls = '') => `<button data-a="${a}" data-v="${v}" class="${cls}" ${on === undefined ? '' : `aria-pressed="${on}"`}>${t}</button>`;
@@ -32,13 +34,13 @@ export const right = q => q.kind === 'fill' ? `${fx(q.ans, q.dp)} ${q.u}` : q.ki
 const mine = (q, s) => !ready(q, s) ? '未作答' : q.kind === 'fill' ? `${esc(s)} ${q.u}` : q.kind === 'order' ? '<br>' + s.map((i, k) => `（${k + 1}）${q.opts[i].t}`).join('<br>') : isSet(q) ? s.map(i => q.opts[i].t).join('；') : q.kind === 'pic' ? '圖 ' + 'ABCD'[s] : q.kind === 'step' ? '步驟 ' + (s + 1) : q.opts[s].t;
 export const feedback = (q, sel) => {
   const j = judge(q, sel);
-  return `<section class="fb" role="status"><h2 class="${j.ok ? 'good' : 'bad'}">${j.ok ? '答對了' : '還沒答對'}</h2>${j.ok ? (q.kind === 'step' ? `<h3>錯在哪裡</h3><p>${j.why}</p>` : '') : `${j.why ? `<h3>你的答案錯在哪裡</h3><p>${j.why}</p>` : ''}<h3>正解</h3><p>${right(q)}${q.kind === 'step' ? '。' + q.opts.find(o => o.ok).why : ''}</p>`}<h3>原理</h3><p>${q.why[0]}</p><h3>推理</h3><p>${q.why[1]}</p>${more(q)}</section>`;
+  return `<section class="fb" role="status"><h2 class="${j.ok ? 'good' : 'bad'}">${j.ok ? '答對了' : '還沒答對'}</h2>${j.ok ? (q.kind === 'step' ? `<h3>錯在哪裡</h3><p>${j.why}</p>` : '') : `${j.why ? `<h3>你的答案錯在哪裡</h3><p>${j.why}</p>` : ''}<h3>正解</h3><p>${right(q)}${q.kind === 'step' ? '。' + q.opts.find(o => o.ok).why : ''}</p>`}<h3>原理</h3><p>${q.why[0]}</p>${calc(q)}${more(q)}</section>`;
 };
 // 結果頁的單題回顧
-export const recap = (q, sel, no) => { const j = judge(q, sel); return `<details><summary><i class="dot ${j.ok ? 'good' : 'bad'}" aria-label="${j.ok ? '答對' : '答錯'}"></i>${no ? no + '. ' : ''}${q.src ? q.src + ' ' : ''}${q.name}${q.part ? `（第 ${q.part} 小題）` : ''}</summary><div class="rc">${q.stem ? `<p>${q.stem}</p>` : ''}<p>${q.q}</p>${fig(q, sel, true)}${q.kind === 'pic' ? opts(q, sel, true) : ''}<ul><li>你的答案：${mine(q, sel)}${!j.ok && j.why ? '。' + j.why : ''}</li><li>正解：${right(q)}</li><li>${q.why[1]}</li></ul>${more(q)}</div></details>`; };
+export const recap = (q, sel, no) => { const j = judge(q, sel); return `<details><summary><i class="dot ${j.ok ? 'good' : 'bad'}" aria-label="${j.ok ? '答對' : '答錯'}"></i>${no ? no + '. ' : ''}${q.src ? q.src + ' ' : ''}${q.name}${q.part ? `（第 ${q.part} 小題）` : ''}</summary><div class="rc">${q.stem ? `<p>${q.stem}</p>` : ''}<p>${q.q}</p>${fig(q, sel, true)}${q.kind === 'pic' ? opts(q, sel, true) : ''}<ul><li>你的答案：${mine(q, sel)}${!j.ok && j.why ? '。' + j.why : ''}</li><li>正解：${right(q)}</li></ul>${calc(q)}${more(q)}</div></details>`; };
 // 審題頁：直接攤開正解與每個選項的說明
 export const reviewOne = q => {
   const ro = q.kind === 'fill' ? fx(q.ans, q.dp) : q.kind === 'order' ? rank(q) : isSet(q) ? q.opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : idx(q);
   const wr = q.kind === 'fill' ? q.miss.map(x => [`${fx(x[0], q.dp)} ${q.u}`, x[1]]) : ['one', 'pic', 'step'].includes(q.kind) ? q.opts.map((o, i) => [q.kind === 'one' ? o.t : q.kind === 'pic' ? '圖 ' + 'ABCD'[i] : '步驟 ' + (i + 1), o.why || '']).filter(x => x[1]) : [];
-  return `<div class="split"><div>${card(q, ro, true)}</div><div>${opts(q, ro, true)}<section class="fb">${wr.length ? `<h3>${q.kind === 'fill' ? '會辨識的常見錯誤答案' : '各選項說明'}</h3><ul>${wr.map(x => `<li><b>${x[0]}</b>　${x[1]}</li>`).join('')}</ul>` : ''}<h3>原理</h3><p>${q.why[0]}</p><h3>推理</h3><p>${q.why[1]}</p>${more(q)}</section></div></div>`;
+  return `<div class="split"><div>${card(q, ro, true)}</div><div>${opts(q, ro, true)}<section class="fb">${wr.length ? `<h3>${q.kind === 'fill' ? '會辨識的常見錯誤答案' : '各選項說明'}</h3><ul>${wr.map(x => `<li><b>${x[0]}</b>　${x[1]}</li>`).join('')}</ul>` : ''}<h3>原理</h3><p>${q.why[0]}</p>${calc(q)}${more(q)}</section></div></div>`;
 };
