@@ -2,8 +2,9 @@
 import { lectureUnits, drillUnits, lectures, drills } from '../data/curriculum.js';
 import { exams, examOn } from '../data/exams/index.js';
 import { MIX } from '../engine/paper.js';
-import { lecState, mastered, masOf, load, MASTER } from '../engine/storage.js';
+import { gsState, lecState, mastered, masOf, load, MASTER } from '../engine/storage.js';
 import { btn, LV } from './quiz.js';
+import { gsat } from '../data/gsat/index.js';
 export const TY = ['觀念', '計算', '圖表', '實驗', '題組'];
 const meter = (a, b) => `<div class="meter" role="img" aria-label="完成 ${a}，共 ${b}"><i style="width:${b ? a / b * 100 : 0}%"></i></div>`;
 const cnt = (l, f) => l.filter(f).length, okL = x => lecState(x.id) === 'ok', okM = x => mastered(x.id);
@@ -13,10 +14,11 @@ export const home = () => `<div class="hd"><h1>李捷物理題庫</h1><p class="
   <nav class="modes">
   ${mode('lec', 1, '講義範例重練', '重做上課講義的範例，答錯會換數字再練', cnt(lectures, okL), lectures.length, '已精熟')}
   ${mode('drill', 2, '變化題反覆訓練', '題型不變、數字每次不同，練到連對三次', cnt(drills, okM), drills.length, '已熟練')}
-  ${examOn() ? mode('exam', 3, '模考與專題', '自選單元組卷，交卷後才看成績與解析，可限時', 0, 0) : ''}
+  ${mode('gsat', 3, '學測物理專區', '依學測範圍分八個單元，含講義題、學測考題與諾貝爾獎時事題組', cnt(gsat, x => gsState(x.id) === 'ok'), gsat.length, '已答對')}
+  ${examOn() ? mode('exam', 4, '模考與專題', '自選單元組卷，交卷後才看成績與解析，可限時', 0, 0) : ''}
   </nav>
   <p class="dim foot">作答紀錄只存在這台裝置。重力加速度取 10 m/s²，題目另有標示時依題目。</p>
-  ${location.hash === '#review' ? `<section class="f"><h2>給老師：審題模式</h2><p class="dim">逐題檢視題目、選項說明與解析，並標記通過或待修改。</p><div class="row" style="margin-top:12px">${btn('review', 'lec', `審講義範例（${lectures.length}）`)}${btn('review', 'pr', `審練習改編題（${drills.filter(x => x.ref).length}）`)}${btn('review', 'drill', `審全部變化題（${drills.length}）`)}</div></section>` : ''}`;
+  ${location.hash === '#review' ? `<section class="f"><h2>給老師：審題模式</h2><p class="dim">逐題檢視題目、選項說明與解析，並標記通過或待修改。</p><div class="row" style="margin-top:12px">${btn('review', 'lec', `審講義範例（${lectures.length}）`)}${btn('review', 'pr', `審練習改編題（${drills.filter(x => x.ref).length}）`)}${btn('review', 'drill', `審全部變化題（${drills.length}）`)}${btn('review', 'gs', `審學測專區（${gsat.length}）`)}</div></section>` : ''}`;
 
 const ST = { '': ['未作答', ''], redo: ['待重練', 'redo'], ok: ['已精熟', 'ok'] };
 export const lecture = S => {

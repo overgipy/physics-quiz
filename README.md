@@ -1,6 +1,6 @@
 # 李捷物理題庫
 
-高中選修物理互動題庫，分三個模式：講義範例重練、變化題反覆訓練、模考與專題（暫不開放，開關是 `src/data/exams/index.js` 的 `EXAM_OPEN`）。純靜態網站，不需建置，直接放 GitHub Pages。
+高中物理互動題庫：講義範例重練、變化題反覆訓練、學測物理專區，以及模考與專題（暫不開放，開關是 `src/data/exams/index.js` 的 `EXAM_OPEN`）。純靜態網站，不需建置，直接放 GitHub Pages。
 
 ## 目錄
 
@@ -29,7 +29,9 @@ src/
     lectures/vol3-ch1、2.js  選修物理 III：波動與聲波、光學（變化題 wave-*.js 編號 W；optics-*.js 編號 O）
     lectures/vol4-ch1、2.js  選修物理 IV：靜電學、電磁學（變化題 elec-*.js 編號 S；mag-*.js 編號 M）
     lectures/vol5-ch1、2.js  選修物理 V：電流與電路、近代物理與原子結構（變化題 cur-*.js 編號 I；mod-*.js 編號 Q）
-    exams/index.js           模式三：考卷與專題
+    exams/index.js           考卷與專題
+    gsat/index.js、u1～u8.js 模式三：學測物理專區，八個單元各一檔（題目固定、不換數字）
+    gsat/anim.js             學測題 → 借用哪一個變化題的觀念動畫
   engine/
     generator.js             亂數、出題、選項去重
     evaluator.js             各題型判分
@@ -55,6 +57,13 @@ test/                        驗算與匯出（keys/*.js 是各章的獨立驗�
 `v` 放驗算要用的數值，並在 `test/` 補上獨立算法。
 
 逐步計算過程放在 `src/data/steps/`（題號 → 步驟陣列），詳解會以編號列出；沒有寫的題目改顯示 `why` 的第二句。`test/steps.test.js` 會把步驟裡每一條算式重算一次。
+
+## 學測物理專區
+
+- 題目放在 `src/data/gsat/u1.js`～`u8.js`，欄位說明在 `src/data/gsat/index.js`。選項順序固定，詳解才對得上 (A)(B)(C)。
+- 圖檔在 `assets/gsat/`，檔名是「來源編號-圖號」；圖片點一下可以放大。
+- 新增題目：在對應單元加一筆，題號 `id` 不要重複、上架後不要更動（學生的作答紀錄以它為準）。
+- `test/gsat.test.js` 會檢查缺圖、題型與正解、詳解與正解是否一致，計算題另有獨立驗算。
 
 ## 詳解動畫與影片
 

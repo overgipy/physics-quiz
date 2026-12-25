@@ -1,23 +1,25 @@
 // 狀態與流程。S 是純資料，畫面由 components/ 產生，題目由 engine/ 產生。
 import { make, draw as pick, newSeed } from './engine/generator.js';
 import { judge, ready, blank } from './engine/evaluator.js';
-import { load, save, lecState, setLec, addMas } from './engine/storage.js';
+import { load, save, setGs, gsState, lecState, setLec, addMas } from './engine/storage.js';
 import { buildPaper, score, credit } from './engine/paper.js';
 import { reviewMd } from './engine/exportReviewMd.js';
 import { lectures, drills, lectureUnits, drillUnits } from './data/curriculum.js';
 import { exams } from './data/exams/index.js';
 import { card, opts, feedback, recap, reviewOne, btn, esc, bag } from './components/quiz.js';
 import * as P from './components/pages.js';
+import { gsat, gsatUnits, toQ } from './data/gsat/index.js';
+import { gsatPage, gsPick } from './components/gsat.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x]));
 const allSecs = drillUnits.flatMap(u => u.secs);
-let S = { view: 'home', unit: lectureUnits[0].id, set: Object.assign({ lv: [1, 2], ty: [...P.TY], sec: [...allSecs], n: 10, weak: 0 }, load('lj-set2', {})), run: null, rv: 0, rs: 'drill', rq: null };
+let S = { view: 'home', unit: lectureUnits[0].id, set: Object.assign({ lv: [1, 2], ty: [...P.TY], sec: [...allSecs], n: 10, weak: 0 }, load('lj-set2', {})), run: null, rv: 0, rs: 'drill', rq: null, gs: { f: 'todo', n: 10, ...load('lj-gsset', {}), u: '' } };
 // 新上架的子主題：回訪的學生也自動勾選
 S.set.sec = [...new Set([...S.set.sec, ...allSecs.filter(x => !(S.set.known || (load('lj-set2', 0) ? drillUnits[0].secs : allSecs)).includes(x))])]; S.set.known = [...allSecs];
 S.ex = Object.assign({ u: drillUnits.map(u => u.id), n: 20, m: 'even', t: 3 }, load('lj-exam', {})); S.ex.u = S.ex.u.filter(x => drillUnits.some(u => u.id === x));
 const unitOf = Object.fromEntries(drillUnits.flatMap(u => u.items.map(x => [x.id, u]))), WEAK = 60;
 let notes = load('lj-review', {}), tick = 0;
-const cur = () => S.run.qs[S.run.i], pool = () => S.rs === 'lec' ? lectures : S.rs === 'pr' ? drills.filter(x => x.ref) : drills;
+const cur = () => S.run.qs[S.run.i], pool = () => S.rs === 'gs' ? gsat : S.rs === 'lec' ? lectures : S.rs === 'pr' ? drills.filter(x => x.ref) : drills;
 
 /* ───── 作答與結果 ───── */
 const clock = () => { const r = S.run; if (!r?.end0) return ''; const s = Math.max(0, Math.ceil((r.end0 - Date.now()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -50,6 +52,7 @@ const end = () => {
     ${redo.length ? `<button class="go" data-a="lecredo">換數字重練 ${redo.length} 個範例</button>` : ''}<div class="row after">${btn('go', 'lec', '回講義範例')}</div>`;
   }
   if (r.mode === 'exam') return examEnd(r, all, oks, k, n);
+  if (r.mode === 'gsat') return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title}。${bad.length ? `答錯 ${bad.length} 題，已收進「只練錯題」。` : '全部答對。'}</p></div>${bad.length ? `<section class="f"><h2>錯題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section><button class="go" data-a="gsredo">重做這 ${bad.length} 題</button>` : ''}<div class="row after">${btn('go', 'gsat', '回學測專區')}</div>`;
   const secs = [...new Set(r.qs.map(q => q.sec))], ids = new Set(bad.map(x => x[0].id));
   return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title ? r.title + '。' : ''}${r.late ? '時間到，已自動交卷。' : ''}${bad.length ? `答錯${r.mode === 'exam' ? '或未答' : ''} ${bad.length} 題。` : '全部答對。'}</p></div>
   <section class="f"><h2>各範圍答對題數</h2>${secs.map(s => { const l = all.filter(x => x[0].sec === s), a = l.filter(x => oks[x[2]]).length; return `<div class="pb"><span>${s}</span><div><i style="width:${a / l.length * 100}%"></i></div><span class="num">${a}/${l.length}</span></div>`; }).join('')}</section>
@@ -58,12 +61,12 @@ const end = () => {
 };
 const review = () => {
   const l = pool(), it = l[S.rv], m = notes[it.id] || {}, d = l.map(x => notes[x.id]).filter(Boolean);
-  return `<div class="hd"><h1>${it.src || it.id}　${it.name}</h1><p class="dim">通過 ${d.filter(x => x.s === 'ok').length}　待修改 ${d.filter(x => x.s === 'fix').length}　共 ${l.length} 題${it.ref ? `　改編自講義 ${it.ref}` : ''}</p></div>${it.src ? `<div class="row">${btn('rf', 1, '講義原題', S.rf)}${btn('rf', 0, '換數字版', !S.rf)}</div>` : ''}${S.rq.map(reviewOne).join('')}
+  return `<div class="hd"><h1>${it.src || it.id}　${it.name || it.sec}</h1><p class="dim">通過 ${d.filter(x => x.s === 'ok').length}　待修改 ${d.filter(x => x.s === 'fix').length}　共 ${l.length} 題${it.ref ? `　改編自講義 ${it.ref}` : ''}</p></div>${it.src ? `<div class="row">${btn('rf', 1, '講義原題', S.rf)}${btn('rf', 0, '換數字版', !S.rf)}</div>` : ''}${S.rq.map(reviewOne).join('')}
   <div class="st">${btn('re', '', '換一組題目')}<div class="row">${btn('mark', 'ok', '通過', m.s === 'ok')}${btn('mark', 'fix', '待修改', m.s === 'fix')}</div>
   <label class="dim" for="note">修改意見<textarea id="note" placeholder="例如：題幹改成……">${esc(m.t || '')}</textarea></label>
-  <div class="row">${btn('rv', -1, '上一題')}${btn('rv', 1, '下一題')}</div><div class="row">${btn('copy', '', '複製審題意見')}${btn('export', '', '匯出審題稿 (.md)')}</div><p id="msg" class="dim" role="status"></p></div>`;
+  <div class="row">${btn('rv', -1, '上一題')}${btn('rv', 1, '下一題')}</div><div class="row">${btn('copy', '', '複製審題意見')}${S.rs === 'gs' ? '' : btn('export', '', '匯出審題稿 (.md)')}</div><p id="msg" class="dim" role="status"></p></div>`;
 };
-const V = { home: P.home, lec: () => P.lecture(S), drill: () => P.drill(S), exam: () => P.exam(S), quiz, end, review };
+const V = { home: P.home, gsat: () => gsatPage(S), lec: () => P.lecture(S), drill: () => P.drill(S), exam: () => P.exam(S), quiz, end, review };
 
 /* ───── 繪製 ───── */
 const ruler = () => {
@@ -80,6 +83,8 @@ const draw = top => {
   if (top) scrollTo(0, 0);
 };
 const show = v => { S.view = v; draw(1); };
+// 專區內「返回」：先回到單元列表，再回首頁
+const up = () => { if (S.view === 'gsat' && S.gs.u) S.gs.u = ''; };
 
 /* ───── 流程 ───── */
 const guard = on => { try { on ? history.pushState({ q: 1 }, '') : 0; } catch { /* 內嵌環境可能禁止 */ } };
@@ -96,14 +101,17 @@ const finish = () => {
 };
 const busy = () => S.view === 'quiz' && (S.run.done.some(Boolean) || S.run.qs.some((q, i) => ready(q, S.run.sel[i])));
 const ask = (t, yes, fn) => { const d = $('#ask'); $('#askt').textContent = t; $('#asky').textContent = yes; $('#asky').onclick = () => { d.close(); fn(); }; d.showModal ? d.showModal() : fn(); };
-const parent = () => S.view === 'quiz' || S.view === 'end' ? S.run.mode : 'home';
+const parent = () => S.view === 'quiz' || S.view === 'end' ? S.run.mode : S.view === 'gsat' && S.gs.u ? 'gsat' : 'home';
 const leave = to => busy() ? ask(S.run.mode === 'exam' ? '離開後，這份考卷的作答不會保留。' : '離開後，這一回還沒完成的部分不會保留。', '離開', () => { clearInterval(tick); show(to); }) : (clearInterval(tick), show(to));
 const tog = (k, v) => { const a = S.set[k]; S.set[k] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; };
-const reroll = () => { const it = pool()[S.rv]; if (S.rf === undefined) S.rf = true; S.rq = make(it, newSeed(), false, !!(it.src && S.rf)); };
+const reroll = () => { const it = pool()[S.rv]; if (S.rs === 'gs') { S.rq = [toQ(it)]; return; } if (S.rf === undefined) S.rf = true; S.rq = make(it, newSeed(), false, !!(it.src && S.rf)); };
 const say = s => { $('#msg').textContent = s; };
 // 回傳 1 表示已自行重繪
 const act = {
-  go: v => { show(v); return 1; }, unit: v => { S.unit = v; S.open = undefined; },
+  go: v => { show(v); return 1; },
+  gsu: v => { S.gs.u = v; show('gsat'); return 1; }, gsf: v => { S.gs.f = v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); }, gsn: v => { S.gs.n = +v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); },
+  gsgo: v => { const u = gsatUnits.find(x => x.id === S.gs.u), l = gsPick(v === '*' ? u.items : u.items.filter(x => x.sec === v), S.gs); if (l.length) begin('gsat', l.map(toQ), { title: v === '*' ? u.title : v }); return 1; },
+  gsredo: () => { const r = S.run, b = r.qs.filter((q, i) => !judge(q, r.sel[i]).ok); begin('gsat', b, { title: r.title }); return 1; }, unit: v => { S.unit = v; S.open = undefined; },
   lecone: v => { begin('lec', lecQs([v])); return 1; },
   lecrun: v => { const s = byId[v].sec; begin('lec', lecQs(lectures.filter(x => x.sec === s && lecState(x.id) !== 'ok').map(x => x.id))); return 1; },
   lecredo: () => { begin('lec', lecQs([...new Set(S.run.qs.map(q => q.id))].filter(id => lecState(id) !== 'ok'))); return 1; },
@@ -121,19 +129,20 @@ const act = {
   submit: () => { const m = S.run.qs.filter((q, i) => !ready(q, S.run.sel[i])).length; ask(m ? `還有 ${m} 題沒有作答，確定要交卷嗎？` : '確定要交卷嗎？', '交卷', finish); return 1; },
   sel: v => { v = +v; const r = S.run, s = r.sel[r.i]; r.sel[r.i] = Array.isArray(s) ? (s.includes(v) ? s.filter(x => x !== v) : [...s, v]) : v; S.gridOpen = !!$('.grid')?.open; },
   check: () => { const r = S.run, q = cur(), ok = judge(q, r.sel[r.i]).ok; r.done[r.i] = true;
-    if (!q.part || q.part === q.of) { const a = q.part ? r.qs.slice(r.i - q.of + 1, r.i + 1).every((z, k) => judge(z, r.sel[r.i - q.of + 1 + k]).ok) : ok; r.mode === 'lec' ? setLec(q.id, a) : addMas(q.id, a); }
+    if (q.gs) setGs(q.id, ok); else if (!q.part || q.part === q.of) { const a = q.part && !q.gs ? r.qs.slice(r.i - q.of + 1, r.i + 1).every((z, k) => judge(z, r.sel[r.i - q.of + 1 + k]).ok) : ok; r.mode === 'lec' ? setLec(q.id, a) : addMas(q.id, a); }
     draw(); $('.fb').scrollIntoView({ block: Array.isArray(r.sel[r.i]) ? 'end' : 'nearest' }); return 1; },
   next: () => { if (S.run.i + 1 < S.run.qs.length) { S.run.i++; draw(1); } else finish(); return 1; },
   review: v => { S.rs = v; S.rv = 0; reroll(); show('review'); return 1; }, re: reroll, rf: v => { S.rf = !!+v; reroll(); },
   rv: v => { S.rv = (S.rv + +v + pool().length) % pool().length; reroll(); draw(1); return 1; },
   mark: v => { const id = pool()[S.rv].id, m = notes[id] || {}; notes[id] = { ...m, s: m.s === v ? '' : v }; save('lj-review', notes); },
-  copy: () => { const t = [...lectures, ...drills].filter(x => notes[x.id]?.s || notes[x.id]?.t).map(x => `${x.src || x.id} ${x.name}：${{ ok: '通過', fix: '待修改' }[notes[x.id].s] || '未標記'}${notes[x.id].t ? '。' + notes[x.id].t : ''}`).join('\n');
+  copy: () => { const t = [...lectures, ...drills, ...gsat].filter(x => notes[x.id]?.s || notes[x.id]?.t).map(x => `${x.src || x.id} ${x.name || x.sec}：${{ ok: '通過', fix: '待修改' }[notes[x.id].s] || '未標記'}${notes[x.id].t ? '。' + notes[x.id].t : ''}`).join('\n');
     if (!t) say('目前還沒有任何標記或意見。'); else (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => say('已複製，可以直接貼給 Claude 修改。'), () => { $('#msg').innerHTML = '這裡無法自動複製，請長按選取：<br>' + esc(t).replace(/\n/g, '<br>'); }); return 1; },
   export: () => { const l = S.rs === 'lec', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reviewMd(l ? '講義範例' : S.rs === 'pr' ? '變化題〈講義練習改編〉' : '變化題', pool(), l)], { type: 'text/markdown' })); a.download = `審題稿_${l ? '講義範例' : S.rs === 'pr' ? '練習改編' : '變化題'}.md`; a.click(); say('已開始下載審題稿。'); return 1; },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
-  if (b.dataset.a === 'anim') { const el = b.parentElement, q = bag[b.dataset.v]; b.textContent = '載入中…'; anim().then(m => m.mount(el, q)).catch(() => { b.textContent = '載入失敗，再按一次'; }); return; }
+  if (b.dataset.a === 'zoom') { b.classList.toggle('big'); return; }
+  if (b.dataset.a === 'anim') { const el = b.parentElement, q = bag[b.dataset.v]; b.textContent = '載入中…'; anim().then(m => m.mount(el, q.anim ? make(byId[q.anim])[0] : q)).catch(() => { b.textContent = '載入失敗，再按一次'; }); return; }
   const { a, v } = b.dataset; if (act[a](v)) return;
   save('lj-set2', S.set); draw(); document.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true });
 document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view === 'drill') S.uo = [...document.querySelectorAll('details.un[open]')].map(d => d.dataset.u); }, true);
@@ -144,9 +153,9 @@ document.addEventListener('input', e => {
   if (e.target.id === 'fillin') { const r = S.run; r.sel[r.i] = e.target.value; if ($('#chk')) $('#chk').disabled = !ready(cur(), r.sel[r.i]); }
   if (e.target.id === 'note') { const id = pool()[S.rv].id; notes[id] = { ...notes[id], t: e.target.value }; save('lj-review', notes); }
 });
-$('#back').onclick = () => leave(parent());
+$('#back').onclick = () => { const p = parent(); up(); leave(p); };
 $('#askn').onclick = () => $('#ask').close();
 addEventListener('hashchange', () => { if (S.view === 'home') draw(); });
-addEventListener('popstate', () => { if (busy()) { guard(1); leave(parent()); } else if (S.view !== 'home') show(parent()); });
+addEventListener('popstate', () => { if (busy()) { guard(1); leave(parent()); } else if (S.view !== 'home') { const p = parent(); up(); show(p); } });
 addEventListener('beforeunload', e => { if (busy()) e.preventDefault(); });
 draw();

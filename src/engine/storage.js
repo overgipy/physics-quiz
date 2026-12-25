@@ -10,4 +10,8 @@ export const MASTER = 3;
 export const masOf = id => mas[id] || { r: 0, n: 0, k: 0 };
 export const mastered = id => masOf(id).k >= MASTER;
 export const addMas = (id, ok) => { const m = masOf(id); mas[id] = { r: m.r + (ok ? 1 : 0), n: m.n + 1, k: ok ? m.k + 1 : 0 }; save('lj-mas', mas); };
-export const resetAll = () => { lec = {}; mas = {}; ['lj-lec', 'lj-mas', 'lj-hist'].forEach(k => { try { localStorage.removeItem(k); } catch { /* 略過 */ } }); };
+// 學測專區：'' 未作答、redo 答錯、ok 已答對
+let gs = load('lj-gsat', {});
+export const gsState = id => gs[id] || '';
+export const setGs = (id, ok) => { gs[id] = ok ? 'ok' : 'redo'; save('lj-gsat', gs); };
+export const resetAll = () => { lec = {}; mas = {}; gs = {}; ['lj-lec', 'lj-mas', 'lj-hist', 'lj-gsat'].forEach(k => { try { localStorage.removeItem(k); } catch { /* 略過 */ } }); };
