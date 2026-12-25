@@ -142,7 +142,7 @@ const act = {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   if (b.dataset.a === 'zoom') { b.classList.toggle('big'); return; }
-  if (b.dataset.a === 'anim') { const el = b.parentElement, q = bag[b.dataset.v]; b.textContent = '載入中…'; anim().then(m => m.mount(el, q.anim ? make(byId[q.anim])[0] : q)).catch(() => { b.textContent = '載入失敗，再按一次'; }); return; }
+  if (b.dataset.a === 'anim') { const el = b.parentElement, q = bag[b.dataset.v]; b.textContent = '載入中…'; anim().then(m => m.mount(el, q.anim && !Array.isArray(q.anim) ? make(byId[q.anim])[0] : q)).catch(() => { b.textContent = '載入失敗，再按一次'; }); return; }
   const { a, v } = b.dataset; if (act[a](v)) return;
   save('lj-set2', S.set); draw(); document.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true });
 document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view === 'drill') S.uo = [...document.querySelectorAll('details.un[open]')].map(d => d.dataset.u); }, true);

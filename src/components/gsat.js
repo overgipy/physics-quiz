@@ -26,6 +26,6 @@ export const gsatPage = S => {
 const L = 'ABCDEFGHIJ';
 export const gsRight = q => q.kind === 'fill' ? `${fx(q.ans, q.dp)} ${q.u}` : `（${letters(q).split('').join('）（')}）`;
 export const gsMine = (q, s) => !ready(q, s) ? '未作答' : q.kind === 'fill' ? `${esc(s)} ${q.u}` : (Array.isArray(s) ? [...s].sort((a, b) => a - b) : [s]).map(i => `（${L[i]}）`).join('');
-const more = q => `${q.anim ? `<div class="an"><button data-a="anim" data-v="${bag.push(q) - 1}">看觀念動畫</button><p class="demo">動畫說明同一個觀念，數字與本題不同。</p></div>` : ''}${q.vids.map((v, i) => `<p class="sim"><a href="${v}" target="_blank" rel="noopener">看老師講解${q.vids.length > 1 ? `（${i + 1}）` : ''}</a></p>`).join('')}`;
+const more = q => `${q.anim ? `<div class="an"><button data-a="anim" data-v="${bag.push(q) - 1}">看觀念動畫</button>${Array.isArray(q.anim) ? '' : '<p class="demo">動畫說明同一個觀念，數字與本題不同。</p>'}</div>` : ''}${q.vids.map((v, i) => `<p class="sim"><a href="${v}" target="_blank" rel="noopener">看老師講解${q.vids.length > 1 ? `（${i + 1}）` : ''}</a></p>`).join('')}`;
 export const gsWork = q => `<h3>詳解</h3>${q.why.map(x => `<div class="gw">${x}</div>`).join('')}${more(q)}`;
 export const gsFeedback = (q, sel) => { const j = judge(q, sel); return `<section class="fb" role="status"><h2 class="${j.ok ? 'good' : 'bad'}">${j.ok ? '答對了' : '還沒答對'}</h2>${j.ok ? '' : `<h3>正解</h3><p>${gsRight(q)}</p>`}${gsWork(q)}</section>`; };
