@@ -9,7 +9,8 @@ import { exams } from './data/exams/index.js';
 import { card, opts, feedback, recap, reviewOne, btn, esc, bag } from './components/quiz.js';
 import * as P from './components/pages.js';
 import { gsat, gsatUnits, toQ } from './data/gsat/index.js';
-import { gsatPage, gsPick } from './components/gsat.js';
+import { gsatPage, gsPick, bar } from './components/gsat.js';
+import { buildMock, pickWeak, topics, weakList } from './engine/gsPaper.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x]));
 const allSecs = drillUnits.flatMap(u => u.secs);
@@ -18,6 +19,8 @@ let S = { view: 'home', unit: lectureUnits[0].id, set: Object.assign({ lv: [1, 2
 S.set.sec = [...new Set([...S.set.sec, ...allSecs.filter(x => !(S.set.known || (load('lj-set2', 0) ? drillUnits[0].secs : allSecs)).includes(x))])]; S.set.known = [...allSecs];
 S.ex = Object.assign({ u: drillUnits.map(u => u.id), n: 20, m: 'even', t: 3 }, load('lj-exam', {})); S.ex.u = S.ex.u.filter(x => drillUnits.some(u => u.id === x));
 const unitOf = Object.fromEntries(drillUnits.flatMap(u => u.items.map(x => [x.id, u]))), WEAK = 60;
+S.mock = Object.assign({ n: 20, t: 2, u: gsatUnits.map(u => u.id) }, load('lj-gsmock', {})); S.mock.u = S.mock.u.filter(x => gsatUnits.some(u => u.id === x));
+const gsById = Object.fromEntries(gsat.map(x => [x.id, x]));
 let notes = load('lj-review', {}), tick = 0;
 const cur = () => S.run.qs[S.run.i], pool = () => S.rs === 'gs' ? gsat : S.rs === 'lec' ? lectures : S.rs === 'pr' ? drills.filter(x => x.ref) : drills;
 
@@ -42,6 +45,17 @@ const examEnd = (r, all, oks, k, n) => {
   <section class="f"><h2>逐題解析</h2>${all.map(x => recap(x[0], x[1], x[2] + 1)).join('')}</section>
   <div class="row after">${r.paper ? btn('exgo', '', '同設定再考一次') : ''}${btn('go', 'exam', '回模考設定')}</div>`;
 };
+// 學測模擬卷成績單
+const mockEnd = (r, all, oks, k, n) => {
+  const pt = l => Math.round(l.reduce((s, x) => s + credit(x[0], x[1]), 0) / l.length * 100), hit = l => l.filter(x => oks[x[2]]).length, row = (t, l) => bar(t, pt(l), `${hit(l)}/${l.length}`, pt(l) < WEAK ? 'lo' : '');
+  const uOf = q => gsatUnits.find(u => u.items.some(x => x.id === q.id)), us = gsatUnits.map(u => [u, all.filter(x => uOf(x[0]) === u)]).filter(x => x[1].length), T = topics(gsatUnits), miss = T.map(t => [t, all.filter(x => t.items.some(y => y.id === x[0].id))]).filter(([, l]) => l.length && hit(l) < l.length).sort((a, b) => pt(a[1]) - pt(b[1]) || b[1].length - a[1].length), blankN = r.qs.filter((q, i) => !ready(q, r.sel[i])).length;
+  r.weak = miss.slice(0, 3).map(x => x[0].key);
+  return `<div class="hd"><p class="sc">${Math.round(score(r.qs, r.sel))}<span> 分</span></p><p>${r.title}。${r.late ? '時間到，已自動交卷。' : ''}全對 ${k} 題，共 ${n} 題${blankN ? `，未作答 ${blankN} 題` : ''}。</p></div>
+  <section class="f"><h2>各單元表現</h2>${us.map(([u, l]) => row(u.title, l)).join('')}<p class="dim">長條是得分率（含多選部分給分），右邊是全對題數。</p></section>
+  <section class="f"><h2>這份失分較多的主題</h2>${miss.length ? miss.slice(0, 3).map(([t, l]) => row(t.title, l)).join('') + `<button class="go slim" data-a="mkweak">針對這些主題練 10 題</button>` : '<p>全部答對，沒有失分的主題。</p>'}<div class="row after">${btn('gsu', 'weak', '看完整弱點分析')}</div></section>
+  <section class="f"><h2>逐題解析</h2>${all.map(x => recap(x[0], x[1], x[2] + 1)).join('')}</section>
+  <div class="row after">${btn('mkgo', '', '同設定再考一份')}${btn('gsu', 'mock', '回模擬卷設定')}</div>`;
+};
 const end = () => {
   const r = S.run, oks = r.qs.map((q, i) => judge(q, r.sel[i]).ok), k = oks.filter(Boolean).length, n = r.qs.length, all = r.qs.map((q, i) => [q, r.sel[i], i]), bad = all.filter(x => !oks[x[2]]);
   if (r.mode === 'lec') {
@@ -51,8 +65,9 @@ const end = () => {
     ${bad.length ? `<section class="f"><h2>答錯的小題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section>` : ''}
     ${redo.length ? `<button class="go" data-a="lecredo">換數字重練 ${redo.length} 個範例</button>` : ''}<div class="row after">${btn('go', 'lec', '回講義範例')}</div>`;
   }
+  if (r.gs) return mockEnd(r, all, oks, k, n);
   if (r.mode === 'exam') return examEnd(r, all, oks, k, n);
-  if (r.mode === 'gsat') return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title}。${bad.length ? `答錯 ${bad.length} 題，已收進「只練錯題」。` : '全部答對。'}</p></div>${bad.length ? `<section class="f"><h2>錯題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section><button class="go" data-a="gsredo">重做這 ${bad.length} 題</button>` : ''}<div class="row after">${btn('go', 'gsat', '回學測專區')}</div>`;
+  if (r.mode === 'gsat') return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title}。${bad.length ? `答錯 ${bad.length} 題，已收進「只練錯題」。` : '全部答對。'}</p></div>${bad.length ? `<section class="f"><h2>錯題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section><button class="go" data-a="gsredo">重做這 ${bad.length} 題</button>` : ''}<div class="row after">${S.gs.u === 'weak' ? btn('gsu', 'weak', '看弱點分析') + btn('gsu', '', '回學測專區') : btn('go', 'gsat', '回學測專區')}</div>`;
   const secs = [...new Set(r.qs.map(q => q.sec))], ids = new Set(bad.map(x => x[0].id));
   return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title ? r.title + '。' : ''}${r.late ? '時間到，已自動交卷。' : ''}${bad.length ? `答錯${r.mode === 'exam' ? '或未答' : ''} ${bad.length} 題。` : '全部答對。'}</p></div>
   <section class="f"><h2>各範圍答對題數</h2>${secs.map(s => { const l = all.filter(x => x[0].sec === s), a = l.filter(x => oks[x[2]]).length; return `<div class="pb"><span>${s}</span><div><i style="width:${a / l.length * 100}%"></i></div><span class="num">${a}/${l.length}</span></div>`; }).join('')}</section>
@@ -90,10 +105,16 @@ const up = () => { if (S.view === 'gsat' && S.gs.u) S.gs.u = ''; };
 const guard = on => { try { on ? history.pushState({ q: 1 }, '') : 0; } catch { /* 內嵌環境可能禁止 */ } };
 const begin = (mode, qs, x = {}) => { clearInterval(tick); S.run = { mode, qs, i: 0, sel: qs.map(blank), done: qs.map(() => false), ...x }; guard(1); show('quiz');
   if (x.end0) tick = setInterval(() => { if (!S.run?.end0 || S.view !== 'quiz') return clearInterval(tick); $('#time').textContent = clock(); if (Date.now() >= S.run.end0) { S.run.late = true; finish(); } }, 500); };
+// 模擬卷作答中隨時存檔，不小心關掉網頁也能接著寫
+const keep = () => { const r = S.run; if (r?.gs && r.mode === 'exam' && S.view === 'quiz') save('lj-gsrun', { t: r.title, ids: r.qs.map(q => q.id), sel: r.sel, i: r.i, a: r.qs.filter((q, i) => ready(q, r.sel[i])).length, left: r.end0 ? Math.max(1000, r.end0 - Date.now()) : 0 }); };
 const lecQs = ids => ids.flatMap(id => make(byId[id], newSeed(), false, lecState(id) === ''));
 const finish = () => {
   clearInterval(tick); const r = S.run, oks = r.qs.map((q, i) => judge(q, r.sel[i]).ok);
   if ($('#ask').open) $('#ask').close();
+  if (r.gs) {
+    save('lj-gsrun', null); r.qs.forEach((q, i) => { if (ready(q, r.sel[i])) setGs(q.id, oks[i]); }); const d = new Date();
+    save('lj-gsexh', [...load('lj-gsexh', []), { t: r.title, d: `${d.getMonth() + 1}/${d.getDate()}`, n: r.qs.length, s: Math.round(score(r.qs, r.sel)), ids: r.qs.map(q => q.id) }].slice(-20)); return show('end');
+  }
   if (r.mode === 'exam') r.qs.forEach((q, i) => { if (!q.part || q.part === q.of) addMas(q.id, q.part ? r.qs.every((z, k) => z.id !== q.id || oks[k]) : oks[i]); });
   if (r.mode === 'exam') { const d = new Date(); save('lj-exhist', [...load('lj-exhist', []), { t: r.title, d: `${d.getMonth() + 1}/${d.getDate()}`, n: r.qs.length, s: Math.round(score(r.qs, r.sel)) }].slice(-20)); }
   if (r.mode === 'drill') save('lj-hist', [...load('lj-hist', []), [oks.filter(Boolean).length, oks.length]].slice(-30));
@@ -101,15 +122,25 @@ const finish = () => {
 };
 const busy = () => S.view === 'quiz' && (S.run.done.some(Boolean) || S.run.qs.some((q, i) => ready(q, S.run.sel[i])));
 const ask = (t, yes, fn) => { const d = $('#ask'); $('#askt').textContent = t; $('#asky').textContent = yes; $('#asky').onclick = () => { d.close(); fn(); }; d.showModal ? d.showModal() : fn(); };
-const parent = () => S.view === 'quiz' || S.view === 'end' ? S.run.mode : S.view === 'gsat' && S.gs.u ? 'gsat' : 'home';
-const leave = to => busy() ? ask(S.run.mode === 'exam' ? '離開後，這份考卷的作答不會保留。' : '離開後，這一回還沒完成的部分不會保留。', '離開', () => { clearInterval(tick); show(to); }) : (clearInterval(tick), show(to));
+const parent = () => S.view === 'quiz' || S.view === 'end' ? (S.run.gs ? 'gsat' : S.run.mode) : S.view === 'gsat' && S.gs.u ? 'gsat' : 'home';
+const leave = to => busy() && S.run.gs ? ask('這份模擬卷會先存起來，之後可以從模擬卷頁面繼續作答。', '離開', () => { keep(); clearInterval(tick); show(to); }) : busy() ? ask(S.run.mode === 'exam' ? '離開後，這份考卷的作答不會保留。' : '離開後，這一回還沒完成的部分不會保留。', '離開', () => { clearInterval(tick); show(to); }) : (clearInterval(tick), show(to));
 const tog = (k, v) => { const a = S.set[k]; S.set[k] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; };
 const reroll = () => { const it = pool()[S.rv]; if (S.rs === 'gs') { S.rq = [toQ(it)]; return; } if (S.rf === undefined) S.rf = true; S.rq = make(it, newSeed(), false, !!(it.src && S.rf)); };
+// 弱點加強：各主題平均分配題數
+const wkRun = T => { if (!T.length) return; const n = 10, l = T.flatMap((t, i) => pickWeak(t.items, Math.floor(n / T.length) + (i < n % T.length ? 1 : 0), gsState)); S.gs.u = 'weak'; begin('gsat', l.map(toQ), { title: T.length > 1 ? '弱點加強' : T[0].title }); };
 const say = s => { $('#msg').textContent = s; };
 // 回傳 1 表示已自行重繪
 const act = {
   go: v => { show(v); return 1; },
   gsu: v => { S.gs.u = v; show('gsat'); return 1; }, gsf: v => { S.gs.f = v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); }, gsn: v => { S.gs.n = +v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); },
+  mkn: v => { S.mock.n = +v; save('lj-gsmock', S.mock); }, mkt: v => { S.mock.t = +v; save('lj-gsmock', S.mock); }, mkall: v => { S.mock.u = +v ? gsatUnits.map(u => u.id) : []; save('lj-gsmock', S.mock); },
+  mku: v => { const a = S.mock.u; S.mock.u = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; save('lj-gsmock', S.mock); },
+  mkgo: () => { const m = S.mock, us = gsatUnits.filter(u => m.u.includes(u.id)); if (!us.length) return 1; const go = () => { const l = buildMock(us, m.n, { avoid: load('lj-gsexh', []).slice(-3).flatMap(x => x.ids || []) }); S.gs.u = 'mock'; begin('exam', l.map(toQ), { gs: 1, title: us.length === gsatUnits.length ? '全範圍模擬卷' : us.length > 2 ? `${us.length} 個單元模擬卷` : us.map(u => u.title).join('、') + ' 模擬卷', end0: m.t ? Date.now() + m.t * l.length * 6e4 : 0 }); };
+    load('lj-gsrun', null) ? ask('還有一份沒交卷的模擬卷，開始新的會蓋掉它。', '開始新的', () => { save('lj-gsrun', null); go(); }) : go(); return 1; },
+  mkres: () => { const v = load('lj-gsrun', null), ok = v && v.ids.every(id => gsById[id]); if (!ok) { save('lj-gsrun', null); return 0; } begin('exam', v.ids.map(id => toQ(gsById[id])), { gs: 1, title: v.t, end0: v.left ? Date.now() + v.left : 0 }); S.run.sel = v.sel; S.run.i = v.i; draw(1); return 1; },
+  mkdrop: () => { ask('放棄後，這份模擬卷的作答不會保留。', '放棄', () => { save('lj-gsrun', null); draw(); }); return 1; },
+  mkweak: () => { const T = topics(gsatUnits).filter(t => (S.run.weak || []).includes(t.key)); wkRun(T); return 1; },
+  wkgo: v => { wkRun(v === '*' ? weakList(gsatUnits, gsState).slice(0, 3) : topics(gsatUnits).filter(t => t.key === v)); return 1; },
   gsgo: v => { const u = gsatUnits.find(x => x.id === S.gs.u), l = gsPick(v === '*' ? u.items : u.items.filter(x => x.sec === v), S.gs); if (l.length) begin('gsat', l.map(toQ), { title: v === '*' ? u.title : v }); return 1; },
   gsredo: () => { const r = S.run, b = r.qs.filter((q, i) => !judge(q, r.sel[i]).ok); begin('gsat', b, { title: r.title }); return 1; }, unit: v => { S.unit = v; S.open = undefined; },
   lecone: v => { begin('lec', lecQs([v])); return 1; },
@@ -125,9 +156,9 @@ const act = {
   start: () => { const p = P.drillPool(S.set); if (!p.length) { show('drill'); return 1; } begin('drill', pick(p, S.set.n)); return 1; },
   redo: () => { const r = S.run; begin('drill', [...new Set(r.qs.filter((q, i) => !judge(q, r.sel[i]).ok).map(q => q.id))].flatMap(id => make(byId[id]))); return 1; },
   exrun: v => { const e = exams.find(x => x.id === v), qs = e.ids ? e.ids.flatMap(id => make(byId[id])) : pick(drills.filter(x => Object.entries(e.pick).every(([k, w]) => k === 'kind' ? make(x, 1)[0].kind === w : x[k] === w)), e.n); begin('exam', qs, { title: e.title, end0: S.ex.t ? Date.now() + e.mins * 6e4 : 0 }); return 1; },
-  jump: v => { v = +v; if (v < 0 || v >= S.run.qs.length) return 1; S.gridOpen = !!$('.grid')?.open; S.run.i = v; draw(1); return 1; },
+  jump: v => { v = +v; if (v < 0 || v >= S.run.qs.length) return 1; S.gridOpen = !!$('.grid')?.open; S.run.i = v; keep(); draw(1); return 1; },
   submit: () => { const m = S.run.qs.filter((q, i) => !ready(q, S.run.sel[i])).length; ask(m ? `還有 ${m} 題沒有作答，確定要交卷嗎？` : '確定要交卷嗎？', '交卷', finish); return 1; },
-  sel: v => { v = +v; const r = S.run, s = r.sel[r.i]; r.sel[r.i] = Array.isArray(s) ? (s.includes(v) ? s.filter(x => x !== v) : [...s, v]) : v; S.gridOpen = !!$('.grid')?.open; },
+  sel: v => { v = +v; const r = S.run, s = r.sel[r.i]; r.sel[r.i] = Array.isArray(s) ? (s.includes(v) ? s.filter(x => x !== v) : [...s, v]) : v; S.gridOpen = !!$('.grid')?.open; keep(); },
   check: () => { const r = S.run, q = cur(), ok = judge(q, r.sel[r.i]).ok; r.done[r.i] = true;
     if (q.gs) setGs(q.id, ok); else if (!q.part || q.part === q.of) { const a = q.part && !q.gs ? r.qs.slice(r.i - q.of + 1, r.i + 1).every((z, k) => judge(z, r.sel[r.i - q.of + 1 + k]).ok) : ok; r.mode === 'lec' ? setLec(q.id, a) : addMas(q.id, a); }
     draw(); $('.fb').scrollIntoView({ block: Array.isArray(r.sel[r.i]) ? 'end' : 'nearest' }); return 1; },
@@ -150,12 +181,12 @@ document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view ===
 document.addEventListener('toggle', e => { if (e.target.dataset?.sec && S.view === 'lec') S.open = [...document.querySelectorAll('details.sec[open]')].map(d => d.dataset.sec); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fillin' && $('#chk') && !$('#chk').disabled) act.check(); });
 document.addEventListener('input', e => {
-  if (e.target.id === 'fillin') { const r = S.run; r.sel[r.i] = e.target.value; if ($('#chk')) $('#chk').disabled = !ready(cur(), r.sel[r.i]); }
+  if (e.target.id === 'fillin') { const r = S.run; r.sel[r.i] = e.target.value; keep(); if ($('#chk')) $('#chk').disabled = !ready(cur(), r.sel[r.i]); }
   if (e.target.id === 'note') { const id = pool()[S.rv].id; notes[id] = { ...notes[id], t: e.target.value }; save('lj-review', notes); }
 });
 $('#back').onclick = () => { const p = parent(); up(); leave(p); };
 $('#askn').onclick = () => $('#ask').close();
 addEventListener('hashchange', () => { if (S.view === 'home') draw(); });
 addEventListener('popstate', () => { if (busy()) { guard(1); leave(parent()); } else if (S.view !== 'home') { const p = parent(); up(); show(p); } });
-addEventListener('beforeunload', e => { if (busy()) e.preventDefault(); });
+addEventListener('beforeunload', e => { keep(); if (busy()) e.preventDefault(); });
 draw();

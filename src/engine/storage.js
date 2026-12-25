@@ -14,4 +14,4 @@ export const addMas = (id, ok) => { const m = masOf(id); mas[id] = { r: m.r + (o
 let gs = load('lj-gsat', {});
 export const gsState = id => gs[id] || '';
 export const setGs = (id, ok) => { gs[id] = ok ? 'ok' : 'redo'; save('lj-gsat', gs); };
-export const resetAll = () => { lec = {}; mas = {}; gs = {}; ['lj-lec', 'lj-mas', 'lj-hist', 'lj-gsat'].forEach(k => { try { localStorage.removeItem(k); } catch { /* 略過 */ } }); };
+export const resetAll = () => { lec = {}; mas = {}; gs = {}; ['lj-lec', 'lj-mas', 'lj-hist', 'lj-gsat', 'lj-gsexh', 'lj-gsrun'].forEach(k => { try { localStorage.removeItem(k); } catch { /* 略過 */ } }); };
