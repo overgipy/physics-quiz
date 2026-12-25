@@ -2,7 +2,7 @@
 import { readdirSync } from 'node:fs';
 import { gsat, gsatUnits, toQ } from '../src/data/gsat/index.js';
 import { ANIM } from '../src/data/gsat/anim.js';
-import { drills } from '../src/data/curriculum.js';
+import { drills, lectures } from '../src/data/curriculum.js';
 import { judge } from '../src/engine/evaluator.js';
 let bad = 0; const no = (id, m) => { bad++; console.log('✗', id, m); };
 const files = new Set(readdirSync(new URL('../assets/gsat/', import.meta.url))), used = new Set(), ids = new Set();
@@ -26,7 +26,7 @@ for (const x of gsat) {
 }
 for (const f of used) if (!files.has(f)) no(f, '缺圖');
 for (const f of files) if (!used.has(f)) no(f, '沒有用到的圖');
-for (const [k, v] of Object.entries(ANIM)) { if (!ids.has(k)) no(k, '動畫對應的題目不存在'); if (!drills.some(d => d.id === v)) no(k, '找不到動畫 ' + v); }
+for (const [k, v] of Object.entries(ANIM)) { if (!ids.has(k)) no(k, '動畫對應的題目不存在'); if (![...lectures, ...drills].some(d => d.id === v)) no(k, '找不到動畫 ' + v); }
 
 const { PI, sqrt, sin, cos } = Math, c = 3e8, G = 6.67e-11, ke = 9e9, e = 1.6e-19, h = 6.63e-34;
 const KEY = {
