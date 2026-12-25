@@ -15,6 +15,10 @@ import elec from './anim/elec.js';
 import cur from './anim/cur.js';
 import mag from './anim/mag.js';
 import mod from './anim/mod.js';
+import { gt } from './anim/gsatKit.js';
+import { g2 } from './anim/gsatKit2.js';
+import { g3 } from './anim/gsatKit3.js';
+export const GT = { ...gt, ...g2, ...g3 };
 const USE = {
   '4-2-13': v => ['lift', { seg: [[v.a, v.t1], [0, v.t2], [-v.a, v.t1]] }], A36: v => ['lift', { seg: [[v.a, v.t1], [-v.b, v.t2]] }], A37: v => ['lift', { seg: [[-v.v / v.a, v.a], [0, v.H / v.v - (v.a + v.b) / 2], [v.v / v.b, v.b]] }],
   '4-3-9': v => ['land', v.p ? { p: v.p, q: v.q, h: v.h } : { p: 2, q: 1, h: 1.5 }], C22: v => ['land', { p: v.p, q: v.q, h: v.h, h0: v.h }], '4-3-10': v => ['movable', { p: v.p, q: v.q }],
@@ -225,7 +229,7 @@ const NEW = Object.assign({}, kin, plane, stat, newton, circ, grav, mom, energy,
 Object.assign(USE, NEW);
 export const autoIds = Object.keys(NEW);
 export const animIds = Object.keys(USE);
-export const animOf = q => { const f = USE[q.id]; if (!f) return null; const [k, p] = f(q.av || {}), s = tpl[k](p); return { ...s, tpl: k, demo: !f.length, ...(p.nk ? { key: undefined } : p.kk !== undefined ? { key: p.kk } : {}) }; };
+export const animOf = q => { if (Array.isArray(q.anim)) return { ...GT[q.anim[0]](q.anim[1] || {}), tpl: 'gs-' + q.anim[0] }; const f = USE[q.id]; if (!f) return null; const [k, p] = f(q.av || {}), s = tpl[k](p); return { ...s, tpl: k, demo: !f.length, ...(p.nk ? { key: undefined } : p.kk !== undefined ? { key: p.kk } : {}) }; };
 export const frameSvg = (s, t) => `<svg viewBox="0 0 320 ${s.h}" role="img" aria-label="${s.say(t)}">${s.frame(t)}</svg>`;
 
 // 在 el 內放入播放器
@@ -234,7 +238,7 @@ export const mount = (el, q) => {
   el.innerHTML = `<div class="stage"></div><p class="say" aria-live="polite"></p><div class="ctl"><button type="button">暫停</button><input type="range" min="0" max="1000" value="0" aria-label="動畫時間"><span class="num"></span></div>${s.demo ? '<p class="demo">觀念示意動畫，未依本題數值繪製。</p>' : ''}`;
   const [st, sy, ct] = el.children, [b, rg, tm] = ct.children;
   const show = () => { st.innerHTML = frameSvg(s, t); const w = s.say(t); if (sy.textContent !== w) sy.textContent = w; rg.value = t / s.dur * 1000; tm.textContent = s.unit ? s.unit(t) : `${t.toFixed(2)} 秒`; b.textContent = on ? '暫停' : t >= s.dur ? '重播' : '播放'; };
-  const step = now => { if (!on || !el.isConnected) return; t = Math.min(s.dur, t + (now - last) / 1000 * s.dur / s.real); last = now; if (t >= s.dur) on = false; show(); if (on) requestAnimationFrame(step); };
+  const step = now => { if (!on || !el.isConnected) return; t = Math.min(s.dur, t + Math.max(0, now - last) / 1000 * s.dur / s.real); last = now; if (t >= s.dur) on = false; show(); if (on) requestAnimationFrame(step); };
   const play = () => { if (t >= s.dur) t = 0; on = true; last = performance.now(); show(); requestAnimationFrame(step); };
   b.onclick = () => { if (on) { on = false; show(); } else play(); };
   rg.oninput = () => { on = false; t = rg.value / 1000 * s.dur; show(); };

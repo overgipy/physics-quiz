@@ -5,6 +5,7 @@ import { SIM } from '../data/curriculum.js';
 import { videos } from '../data/videos.js';
 import { working } from '../data/steps/index.js';
 import { Fig } from './diagrams.js';
+import { gsFeedback, gsWork, gsRight, gsMine } from './gsat.js';
 const calc = q => { const { t, l } = working(q); return `<h3>${t}</h3>${l.length > 1 ? `<ol class="wk">${l.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p>${l[0]}</p>`}`; };
 export const LV = { 1: '基礎', 2: '進階' };
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -19,27 +20,29 @@ const fig = (q, sel, done) => {                       // 受力圖：把選到�
   const a = q.opts.map((o, i) => { const on = sel.includes(i); return on || done && o.ok ? Fig.arrow(o.ar, done ? (o.ok ? '#00e676' : '#ff6b84') : '#ffcc00', 'ABCDEFGHIJKLM'[i]) : ''; }).join('');
   return q.fig.replace('<g class="arrs"></g>', `<g>${a}</g>`);
 };
-const tag = q => q.src ? `${q.src}　${q.name}` : `${q.id}　${q.sec}`;
-export const card = (q, sel, done) => `<section class="q"><div class="m dim"><span>${tag(q)}${q.part ? `・第 ${q.part}/${q.of} 小題` : ''}</span><span>${KIND[q.kind]}${q.src ? `・${q.first ? '講義原題' : '換數字'}` : `・${LV[q.lv]}`}</span></div>${q.stem ? `<div class="stem"><p>${q.stem}</p>${q.fig}</div>` : ''}<p class="t">${q.q}</p>${q.stem ? '' : fig(q, sel, done)}${HOW[q.kind] && !done ? `<p class="how">${HOW[q.kind]}</p>` : ''}</section>`;
+const tag = q => q.gs ? q.sec + (q.year ? `・${q.year}` : '') : q.src ? `${q.src}　${q.name}` : `${q.id}　${q.sec}`;
+export const card = (q, sel, done) => `<section class="q"><div class="m dim"><span>${tag(q)}${q.part ? `・第 ${q.part}/${q.of} 小題` : ''}</span><span>${KIND[q.kind]}${q.src ? `・${q.first ? '講義原題' : '換數字'}` : q.gs ? '' : `・${LV[q.lv]}`}</span></div>${q.stem ? `<div class="stem"><div>${q.stem}</div>${q.fig}</div>` : ''}<div class="t">${q.q}</div>${q.gs ? q.gfig : q.stem ? '' : fig(q, sel, done)}${HOW[q.kind] && !done ? `<p class="how">${HOW[q.kind]}</p>` : ''}</section>`;
 export const opts = (q, sel, done) => {
   if (q.kind === 'fill') return `<div class="in"><input id="fillin" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="答案" value="${esc(sel)}" ${done ? 'disabled' : ''}><span>${q.u}</span></div>`;
   const rk = q.kind === 'order' && done ? rank(q) : null;
   return `<div class="os ${q.kind === 'pic' ? 'pics' : ''}">${q.opts.map((o, i) => {
     const on = Array.isArray(sel) ? sel.includes(i) : sel === i, pos = q.kind === 'order' ? sel.indexOf(i) + 1 : 0; let c = '', sub = '';
-    if (done) { if (rk) { const p = rk.indexOf(i) + 1; c = p === pos ? 'ok' : 'no'; sub = `正確名次：第 ${p}`; } else { c = o.ok ? (isSet(q) && !on ? 'miss' : 'ok') : on ? 'no' : ''; if (isSet(q)) sub = (o.ok ? '○ ' : '✕ ') + o.why; } }
-    return `<button data-a="sel" data-v="${i}" aria-pressed="${on}" ${done ? 'disabled' : ''} class="${c}">${q.kind === 'order' ? `<i class="bx">${pos || ''}</i>` : q.kind === 'multi' ? `<i class="bx">${on ? '✓' : ''}</i>` : `<b>${q.kind === 'step' ? '步驟 ' + (i + 1) : 'ABCDEFGHIJKLM'[i]}</b>`}<span>${o.t}${sub ? `<small>${sub}</small>` : ''}</span></button>`; }).join('')}</div>`;
+    if (done) { if (rk) { const p = rk.indexOf(i) + 1; c = p === pos ? 'ok' : 'no'; sub = `正確名次：第 ${p}`; } else { c = o.ok ? (isSet(q) && !on ? 'miss' : 'ok') : on ? 'no' : ''; if (isSet(q) && !q.gs) sub = (o.ok ? '○ ' : '✕ ') + o.why; } }
+    return `<button data-a="sel" data-v="${i}" aria-pressed="${on}" ${done ? 'disabled' : ''} class="${c}">${q.kind === 'order' ? `<i class="bx">${pos || ''}</i>` : q.kind === 'multi' ? `<i class="bx">${on ? '✓' : ''}</i>${q.gs ? `<b>${'ABCDEFGHIJ'[i]}</b>` : ''}` : `<b>${q.kind === 'step' ? '步驟 ' + (i + 1) : 'ABCDEFGHIJKLM'[i]}</b>`}<span>${o.t}${sub ? `<small>${sub}</small>` : ''}</span></button>`; }).join('')}</div>`;
 };
 const idx = q => q.opts.findIndex(o => o.ok);
 export const right = q => q.kind === 'fill' ? `${fx(q.ans, q.dp)} ${q.u}` : q.kind === 'order' ? rank(q).map((i, k) => `（${k + 1}）${q.opts[i].t}`).join('<br>') : isSet(q) ? q.opts.filter(o => o.ok).map(o => o.t).join('；') : q.kind === 'pic' ? '圖 ' + 'ABCD'[idx(q)] : q.kind === 'step' ? '步驟 ' + (idx(q) + 1) : q.opts[idx(q)].t;
 const mine = (q, s) => !ready(q, s) ? '未作答' : q.kind === 'fill' ? `${esc(s)} ${q.u}` : q.kind === 'order' ? '<br>' + s.map((i, k) => `（${k + 1}）${q.opts[i].t}`).join('<br>') : isSet(q) ? s.map(i => q.opts[i].t).join('；') : q.kind === 'pic' ? '圖 ' + 'ABCD'[s] : q.kind === 'step' ? '步驟 ' + (s + 1) : q.opts[s].t;
 export const feedback = (q, sel) => {
+  if (q.gs) return gsFeedback(q, sel);
   const j = judge(q, sel);
   return `<section class="fb" role="status"><h2 class="${j.ok ? 'good' : 'bad'}">${j.ok ? '答對了' : '還沒答對'}</h2>${j.ok ? (q.kind === 'step' ? `<h3>錯在哪裡</h3><p>${j.why}</p>` : '') : `${j.why ? `<h3>你的答案錯在哪裡</h3><p>${j.why}</p>` : ''}<h3>正解</h3><p>${right(q)}${q.kind === 'step' ? '。' + q.opts.find(o => o.ok).why : ''}</p>`}<h3>原理</h3><p>${q.why[0]}</p>${calc(q)}${more(q)}</section>`;
 };
 // 結果頁的單題回顧
-export const recap = (q, sel, no) => { const j = judge(q, sel); return `<details><summary><i class="dot ${j.ok ? 'good' : 'bad'}" aria-label="${j.ok ? '答對' : '答錯'}"></i>${no ? no + '. ' : ''}${q.src ? q.src + ' ' : ''}${q.name}${q.part ? `（第 ${q.part} 小題）` : ''}</summary><div class="rc">${q.stem ? `<p>${q.stem}</p>` : ''}<p>${q.q}</p>${fig(q, sel, true)}${q.kind === 'pic' ? opts(q, sel, true) : ''}<ul><li>你的答案：${mine(q, sel)}${!j.ok && j.why ? '。' + j.why : ''}</li><li>正解：${right(q)}</li></ul>${calc(q)}${more(q)}</div></details>`; };
+export const recap = (q, sel, no) => { const j = judge(q, sel); if (q.gs) return `<details><summary><i class="dot ${j.ok ? 'good' : 'bad'}" aria-label="${j.ok ? '答對' : '答錯'}"></i>${q.sec}${q.part ? `（第 ${q.part} 小題）` : ''}：${q.q.replace(/<table.*?<\/table>|<[^>]+>/g, '').slice(0, 24)}…</summary><div class="rc">${card(q, sel, true)}${opts(q, sel, true)}<ul><li>你的答案：${gsMine(q, sel)}</li><li>正解：${gsRight(q)}</li></ul>${gsWork(q)}</div></details>`; return `<details><summary><i class="dot ${j.ok ? 'good' : 'bad'}" aria-label="${j.ok ? '答對' : '答錯'}"></i>${no ? no + '. ' : ''}${q.src ? q.src + ' ' : ''}${q.name}${q.part ? `（第 ${q.part} 小題）` : ''}</summary><div class="rc">${q.stem ? `<p>${q.stem}</p>` : ''}<p>${q.q}</p>${fig(q, sel, true)}${q.kind === 'pic' ? opts(q, sel, true) : ''}<ul><li>你的答案：${mine(q, sel)}${!j.ok && j.why ? '。' + j.why : ''}</li><li>正解：${right(q)}</li></ul>${calc(q)}${more(q)}</div></details>`; };
 // 審題頁：直接攤開正解與每個選項的說明
 export const reviewOne = q => {
+  if (q.gs) { const r = q.kind === 'fill' ? fx(q.ans, q.dp) : isSet(q) ? q.opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : idx(q); return `<div class="split"><div>${card(q, r, true)}</div><div>${opts(q, r, true)}<section class="fb">${gsWork(q)}</section></div></div>`; }
   const ro = q.kind === 'fill' ? fx(q.ans, q.dp) : q.kind === 'order' ? rank(q) : isSet(q) ? q.opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : idx(q);
   const wr = q.kind === 'fill' ? q.miss.map(x => [`${fx(x[0], q.dp)} ${q.u}`, x[1]]) : ['one', 'pic', 'step'].includes(q.kind) ? q.opts.map((o, i) => [q.kind === 'one' ? o.t : q.kind === 'pic' ? '圖 ' + 'ABCD'[i] : '步驟 ' + (i + 1), o.why || '']).filter(x => x[1]) : [];
   return `<div class="split"><div>${card(q, ro, true)}</div><div>${opts(q, ro, true)}<section class="fb">${wr.length ? `<h3>${q.kind === 'fill' ? '會辨識的常見錯誤答案' : '各選項說明'}</h3><ul>${wr.map(x => `<li><b>${x[0]}</b>　${x[1]}</li>`).join('')}</ul>` : ''}<h3>原理</h3><p>${q.why[0]}</p>${calc(q)}${more(q)}</section></div></div>`;
