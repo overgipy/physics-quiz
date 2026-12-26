@@ -83,3 +83,10 @@ npm run export    產生審題稿 .md
 GitHub 專案 Settings → Pages → Deploy from a branch → `main` / `(root)`。推上 main 後會自動更新。
 
 老師審題：網址後面加 `#review`。這只是隱藏入口，不是密碼。
+
+## 學測模擬卷與弱點分析
+
+在「學測物理專區」裡，規則都在 `src/engine/gsPaper.js`：
+
+- 模擬卷：題數依八個單元的題庫比例分配，題組不拆開，避開最近三份考過的題目。作答中隨時存在 `lj-gsrun`，關掉網頁後可以繼續；成績存在 `lj-gsexh`。
+- 弱點分析：每題只看最近一次作答，主題做滿 `MIN` 題才判斷；低於 `LOW`% 要加強，`HIGH`% 以上算穩定。

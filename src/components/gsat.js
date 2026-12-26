@@ -1,6 +1,7 @@
 // 學測物理專區的選單頁與詳解。
-import { gsatUnits, letters } from '../data/gsat/index.js';
-import { gsState } from '../engine/storage.js';
+import { gsatUnits, gsat, letters } from '../data/gsat/index.js';
+import { gsState, load } from '../engine/storage.js';
+import { topics, stat, weakList, MIN, FEW, LOW, HIGH } from '../engine/gsPaper.js';
 import { judge, ready } from '../engine/evaluator.js';
 import { fx } from '../engine/generator.js';
 import { btn, bag, esc } from './quiz.js';
@@ -12,9 +13,36 @@ export const gsPick = (l, { f, n }) => {
   const p = l.filter(x => f === 'todo' ? !okS(x) : f === 'redo' ? gsState(x.id) === 'redo' : true); if (!n || p.length <= n) return p;
   const same = (a, b) => !!a && !!b && !!a.s && a.s === b.s; let k = n; while (k < p.length && same(p[k - 1], p[k])) k++; return p.slice(0, k);
 };
+// 長條：共用的得分率列
+export const bar = (t, p, r, c = '') => `<div class="pb ${c}"><span>${t}</span><div><i style="width:${p}%"></i></div><span class="num">${r}</span></div>`;
+/* ───── 學測模擬卷設定 ───── */
+export const MN = [10, 20, 30, 40], MT = [[0, '不限時'], [1.5, ''], [2, '']];
+export const mockPage = S => {
+  const m = S.mock, all = m.u.length === gsatUnits.length, h = load('lj-gsexh', []), sv = load('lj-gsrun', null), cap = Math.min(m.n, gsatUnits.reduce((s, u) => s + (m.u.includes(u.id) ? u.items.length : 0), 0)), mins = m.t * cap;
+  return `<div class="hd"><h1>學測模擬卷</h1><p class="dim">依各單元的題數比例抽題。作答中可以前後跳題，交卷後才看成績與詳解。</p></div>
+    ${sv ? `<section class="f"><h2>還有一份沒交卷</h2><p>${sv.t}，已答 ${sv.a} / ${sv.ids.length} 題${sv.left ? `，剩下約 ${Math.max(1, Math.ceil(sv.left / 6e4))} 分鐘` : ''}。</p><div class="row after">${btn('mkres', '', '繼續作答', undefined, 'pri')}${btn('mkdrop', '', '放棄這份')}</div></section>` : ''}
+    <section class="f"><h2>題數</h2><div class="row">${MN.map(n => btn('mkn', n, n + ' 題', m.n === n)).join('')}</div></section>
+    <section class="f"><h2>作答時間</h2><div class="row">${MT.map(([k, t]) => btn('mkt', k, t || `${k * m.n} 分鐘`, m.t === k)).join('')}</div></section>
+    <section class="f"><h2>考試範圍</h2><div class="secs">${gsatUnits.map(u => btn('mku', u.id, `<span>${u.title}</span><span class="dim num">${u.items.length} 題</span>`, m.u.includes(u.id))).join('')}</div><div class="row after">${btn('mkall', all ? 0 : 1, all ? '全部取消' : '全選')}</div></section>
+    <button class="go" data-a="mkgo" ${m.u.length ? '' : 'disabled'}>${m.u.length ? `開始測驗：${cap} 題，${mins ? mins + ' 分鐘' : '不限時'}` : '請至少選一個單元'}</button>
+    <p class="dim foot">滿分 100 分，每題配分相同。多選題每題有 n 個選項，錯 k 個得 (n－2k)/n，最低 0 分。最近三份考過的題目會盡量避開。</p>
+    ${h.length ? `<section class="f"><h2>最近的成績</h2><ul class="ex flat">${h.slice(-8).reverse().map(x => `<li><span>${x.t}<small>${x.d}・${x.n} 題</small></span><em class="num">${x.s} 分</em></li>`).join('')}</ul></section>` : ''}`;
+};
+/* ───── 弱點分析 ───── */
+const LVT = { low: '要加強', mid: '再練一下', high: '穩定' };
+export const weakPage = () => {
+  const l = weakList(gsatUnits, gsState), top = l.slice(0, 3), T = topics(gsatUnits).map(t => stat(t, gsState)), done = gsat.filter(x => gsState(x.id)).length, known = T.filter(t => t.lv !== 'none').length, U = gsatUnits.map(u => stat({ title: u.title, items: u.items }, gsState, 1)).filter(x => x.n);
+  const line = t => `<li><button data-a="wkgo" data-v="${t.key}"><span><b>${t.title}</b><small>${t.lv === 'none' ? `已做 ${t.n} 題，再做 ${t.need} 題就能判斷` : `做過 ${t.n} 題，答對 ${t.ok} 題${t.n < FEW ? '（題數少，先參考）' : ''}`}</small></span><em class="w-${t.lv}">${t.lv === 'none' ? '資料不足' : `${t.p}%　${LVT[t.lv]}`}</em></button></li>`;
+  return `<div class="hd"><h1>弱點分析</h1><p class="dim">每題以最近一次作答計算，學測專區的練習和模擬卷都會算進來。</p><p class="dim num">已作答 ${done} / ${gsat.length} 題，${T.length} 個主題中有 ${known} 個可以判斷。</p></div>
+    <section class="f"><h2>最需要加強</h2>${top.length ? `${top.map(t => bar(t.title, t.p, t.p + '%', t.lv === 'low' ? 'lo' : '')).join('')}<button class="go slim" data-a="wkgo" data-v="*">針對${top.length > 1 ? `這 ${top.length} 個主題` : '這個主題'}練 10 題</button><p class="dim">錯過的題目和還沒做過的題目，各約一半。</p>` : known ? `<p>可以判斷的主題，答對率都在 ${HIGH}% 以上。</p>` : `<p>作答紀錄還不夠。每個主題做滿 ${MIN} 題就能判斷，先做一份 40 題的模擬卷最快。</p>${btn('gsu', 'mock', '去做學測模擬卷', undefined, 'go slim')}`}</section>
+    ${U.length ? `<section class="f"><h2>各單元答對率</h2>${U.map(x => bar(x.title, x.p, `${x.ok}/${x.n}`, x.p < LOW ? 'lo' : '')).join('')}</section>` : ''}
+    ${gsatUnits.map(u => `<section class="f"><h2>${u.title}</h2><ul class="ex gl">${T.filter(t => t.unit === u).map(line).join('')}</ul></section>`).join('')}
+    <p class="dim foot">點任一主題就能練 10 題。低於 ${LOW}% 標為要加強，${LOW}%～${HIGH - 1}% 再練一下，${HIGH}% 以上算穩定。模擬卷裡沒作答的題目不計入。紀錄只存在這台裝置。</p>`;
+};
 export const gsatPage = S => {
-  const g = S.gs, u = gsatUnits.find(x => x.id === g.u);
+  const g = S.gs, u = gsatUnits.find(x => x.id === g.u); if (g.u === 'mock') return mockPage(S); if (g.u === 'weak') return weakPage();
   if (!u) return `<div class="hd"><h1>學測物理專區</h1><p class="dim">依學測範圍分成八個單元，題目選自複習講義、題本與學測考題。</p></div>
+    <div class="gt">${btn('gsu', 'mock', '<strong>學測模擬卷</strong><small>計時作答，交卷看成績</small>')}${btn('gsu', 'weak', '<strong>弱點分析</strong><small>找出最該加強的主題</small>')}</div>
     <nav class="modes">${gsatUnits.map(x => `<button class="mode" data-a="gsu" data-v="${x.id}"><b class="no">${x.no}</b><span><strong>${x.title}</strong><small>${x.desc}</small>${meter(cnt(x.items), x.items.length)}<small class="num">已答對 ${cnt(x.items)} / ${x.items.length}</small></span></button>`).join('')}</nav>`;
   const row = (id, t, l) => { const p = gsPick(l, g); return `<li><button data-a="gsgo" data-v="${id}" ${p.length ? '' : 'disabled'}><span><b>${t}</b><small>已答對 ${cnt(l)} / ${l.length}</small></span><em>${p.length ? `開始 ${p.length} 題` : g.f === 'redo' ? '沒有錯題' : '已全部答對'}</em></button></li>`; };
   return `<div class="hd"><h1>${u.title}</h1><p class="dim">${u.desc}</p>${meter(cnt(u.items), u.items.length)}<p class="dim num">已答對 ${cnt(u.items)} / ${u.items.length} 題</p></div>

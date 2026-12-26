@@ -87,3 +87,8 @@ sub{font-size:.7em;line-height:0}
 .q .t,.stem,.os button>span,.gw{overflow-wrap:anywhere}.stem{font-size:17px;line-height:1.8}
 .rc .q{padding:0;background:none;margin-top:0}
 .gw table,.q .t table,.stem table{display:block;overflow-x:auto;font-size:15px}.gw table{width:max-content;max-width:100%}
+
+/* 學測模擬卷與弱點分析 */
+.gt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.gt button{text-align:left;padding:14px;border-color:var(--c);border-radius:14px}.gt strong{display:block;font-size:18px}.gt small{display:block;color:var(--dim);font-size:14px;line-height:1.5}
+.ex em.w-low{color:var(--r)}.ex em.w-mid{color:var(--y)}.ex em.w-high{color:var(--g)}
+@media (min-width:960px){.gt{max-width:800px;margin-inline:auto}}
