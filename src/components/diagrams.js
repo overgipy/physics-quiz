@@ -1,7 +1,8 @@
 // 題目插圖：每個函式回傳一段 SVG 字串。座標以 320×190 為準。
+import { fit } from './fit.js';
 export const Fig = (() => {
   const W = '#f0f3f8', C = '#00d4ff', Y = '#ffcc00', R = '#ff6b84', M = '#9aa8bd', B = '#2a3950';
-  const svg = (alt, s, h = 190) => `<svg viewBox="0 0 320 ${h}" role="img" aria-label="${alt}">${s}</svg>`;
+  const svg = (alt, s, h = 190) => `<svg viewBox="${fit(320, h, s)}" role="img" aria-label="${alt}">${s}</svg>`;
   const T = (x, y, s, c = W, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" text-anchor="${a}">${s}</text>`;
   const L = (x1, y1, x2, y2, c = W, w = 2, d = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d && `stroke-dasharray="${d}"`}/>`;
   const A = (x1, y1, x2, y2, c = Y) => {               // 箭頭

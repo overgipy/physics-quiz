@@ -1,7 +1,8 @@
 // 狀態與流程。S 是純資料，畫面由 components/ 產生，題目由 engine/ 產生。
 import { make, draw as pick, newSeed } from './engine/generator.js';
 import { judge, ready, blank } from './engine/evaluator.js';
-import { load, save, setGs, gsState, lecState, setLec, addMas } from './engine/storage.js';
+import { load, save, setGs, gsState, lecState, setLec, addMas, getRun, setRun, dump, parse, merge, now, broken } from './engine/storage.js';
+import { pack, unpack } from './engine/resume.js';
 import { buildPaper, score, credit } from './engine/paper.js';
 import { reviewMd } from './engine/exportReviewMd.js';
 import { lectures, drills, lectureUnits, drillUnits } from './data/curriculum.js';
@@ -81,12 +82,18 @@ const review = () => {
   <label class="dim" for="note">修改意見<textarea id="note" placeholder="例如：題幹改成……">${esc(m.t || '')}</textarea></label>
   <div class="row">${btn('rv', -1, '上一題')}${btn('rv', 1, '下一題')}</div><div class="row">${btn('copy', '', '複製審題意見')}${S.rs === 'gs' ? '' : btn('export', '', '匯出審題稿 (.md)')}</div><p id="msg" class="dim" role="status"></p></div>`;
 };
-const V = { home: P.home, gsat: () => gsatPage(S), lec: () => P.lecture(S), drill: () => P.drill(S), exam: () => P.exam(S), quiz, end, review };
+const V = { home: P.home, backup: () => P.backup(S), gsat: () => gsatPage(S), lec: () => P.lecture(S), drill: () => P.drill(S), exam: () => P.exam(S), quiz, end, review };
 
 /* ───── 繪製 ───── */
 const ruler = () => {
   const r = S.run; if (S.view !== 'quiz') return '';
   return r.qs.map((q, i) => `<i class="${i === r.i ? 'on ' : ''}${r.mode === 'exam' ? (ready(q, r.sel[i]) ? 'has' : '') : r.done[i] ? (judge(q, r.sel[i]).ok ? 'good' : 'bad') : ''}"></i>`).join('');
+};
+// 附圖：載入前顯示「圖片載入中」；載過的不再閃；先載入下一題的圖
+const seen = new Set(), shown = i => { if (i.complete && i.naturalWidth) { seen.add(i.src); i.parentElement.classList.remove('wait'); } };
+const images = () => {
+  app.querySelectorAll('.gfw img').forEach(i => { if (seen.has(i.src)) { i.loading = 'eager'; i.parentElement.classList.remove('wait'); } else shown(i); });
+  const q = S.view === 'quiz' && S.run.qs[S.run.i + 1]; if (q?.gs) for (const m of (q.stem + q.gfig + (q.opts || []).map(o => o.t).join('')).matchAll(/src="(assets\/[^"]+)"/g)) new Image().src = m[1];
 };
 const draw = top => {
   app.innerHTML = V[S.view]();
@@ -95,6 +102,7 @@ const draw = top => {
   $('#ruler').innerHTML = ruler(); $('#ruler').hidden = S.view !== 'quiz';
   $('#prog').textContent = S.view === 'quiz' ? `${S.run.i + 1} / ${S.run.qs.length}` : S.view === 'review' ? `${S.rv + 1} / ${pool().length}` : '';
   $('#time').textContent = S.view === 'quiz' ? clock() : '';
+  images();
   if (top) scrollTo(0, 0);
 };
 const show = v => { S.view = v; draw(1); };
@@ -106,32 +114,41 @@ const guard = on => { try { on ? history.pushState({ q: 1 }, '') : 0; } catch { 
 const begin = (mode, qs, x = {}) => { clearInterval(tick); S.run = { mode, qs, i: 0, sel: qs.map(blank), done: qs.map(() => false), ...x }; guard(1); show('quiz');
   if (x.end0) tick = setInterval(() => { if (!S.run?.end0 || S.view !== 'quiz') return clearInterval(tick); $('#time').textContent = clock(); if (Date.now() >= S.run.end0) { S.run.late = true; finish(); } }, 500); };
 // 模擬卷作答中隨時存檔，不小心關掉網頁也能接著寫
-const keep = () => { const r = S.run; if (r?.gs && r.mode === 'exam' && S.view === 'quiz') save('lj-gsrun', { t: r.title, ids: r.qs.map(q => q.id), sel: r.sel, i: r.i, a: r.qs.filter((q, i) => ready(q, r.sel[i])).length, left: r.end0 ? Math.max(1000, r.end0 - Date.now()) : 0 }); };
+const saves = r => ['lec', 'drill', 'gsat'].includes(r?.mode);
+const keep = () => { const r = S.run; if (S.view === 'quiz' && saves(r)) { if (busy()) setRun(r.mode, pack(r, { u: S.gs.u })); return; } if (r?.gs && r.mode === 'exam' && S.view === 'quiz') save('lj-gsrun', { t: r.title, ids: r.qs.map(q => q.id), sel: r.sel, i: r.i, a: r.qs.filter((q, i) => ready(q, r.sel[i])).length, left: r.end0 ? Math.max(1000, r.end0 - Date.now()) : 0 }); };
 const lecQs = ids => ids.flatMap(id => make(byId[id], newSeed(), false, lecState(id) === ''));
 const finish = () => {
   clearInterval(tick); const r = S.run, oks = r.qs.map((q, i) => judge(q, r.sel[i]).ok);
-  if ($('#ask').open) $('#ask').close();
+  if ($('#ask').open) $('#ask').close(); if (saves(r)) setRun(r.mode, null);
   if (r.gs) {
     save('lj-gsrun', null); r.qs.forEach((q, i) => { if (ready(q, r.sel[i])) setGs(q.id, oks[i]); }); const d = new Date();
-    save('lj-gsexh', [...load('lj-gsexh', []), { t: r.title, d: `${d.getMonth() + 1}/${d.getDate()}`, n: r.qs.length, s: Math.round(score(r.qs, r.sel)), ids: r.qs.map(q => q.id) }].slice(-20)); return show('end');
+    save('lj-gsexh', [...load('lj-gsexh', []), { t: r.title, d: `${d.getMonth() + 1}/${d.getDate()}`, n: r.qs.length, s: Math.round(score(r.qs, r.sel)), ids: r.qs.map(q => q.id), at: now() }].slice(-20)); return show('end');
   }
   if (r.mode === 'exam') r.qs.forEach((q, i) => { if (!q.part || q.part === q.of) addMas(q.id, q.part ? r.qs.every((z, k) => z.id !== q.id || oks[k]) : oks[i]); });
-  if (r.mode === 'exam') { const d = new Date(); save('lj-exhist', [...load('lj-exhist', []), { t: r.title, d: `${d.getMonth() + 1}/${d.getDate()}`, n: r.qs.length, s: Math.round(score(r.qs, r.sel)) }].slice(-20)); }
-  if (r.mode === 'drill') save('lj-hist', [...load('lj-hist', []), [oks.filter(Boolean).length, oks.length]].slice(-30));
+  if (r.mode === 'exam') { const d = new Date(); save('lj-exhist', [...load('lj-exhist', []), { t: r.title, d: `${d.getMonth() + 1}/${d.getDate()}`, n: r.qs.length, s: Math.round(score(r.qs, r.sel)), at: now() }].slice(-20)); }
+  if (r.mode === 'drill') save('lj-hist', [...load('lj-hist', []), [oks.filter(Boolean).length, oks.length, now()]].slice(-30));
   show('end');
 };
 const busy = () => S.view === 'quiz' && (S.run.done.some(Boolean) || S.run.qs.some((q, i) => ready(q, S.run.sel[i])));
 const ask = (t, yes, fn) => { const d = $('#ask'); $('#askt').textContent = t; $('#asky').textContent = yes; $('#asky').onclick = () => { d.close(); fn(); }; d.showModal ? d.showModal() : fn(); };
 const parent = () => S.view === 'quiz' || S.view === 'end' ? (S.run.gs ? 'gsat' : S.run.mode) : S.view === 'gsat' && S.gs.u ? 'gsat' : 'home';
-const leave = to => busy() && S.run.gs ? ask('這份模擬卷會先存起來，之後可以從模擬卷頁面繼續作答。', '離開', () => { keep(); clearInterval(tick); show(to); }) : busy() ? ask(S.run.mode === 'exam' ? '離開後，這份考卷的作答不會保留。' : '離開後，這一回還沒完成的部分不會保留。', '離開', () => { clearInterval(tick); show(to); }) : (clearInterval(tick), show(to));
+const leave = to => busy() && saves(S.run) ? (keep(), clearInterval(tick), show(to)) : busy() && S.run.gs ? ask('這份模擬卷會先存起來，之後可以從模擬卷頁面繼續作答。', '離開', () => { keep(); clearInterval(tick); show(to); }) : busy() ? ask('離開後，這份考卷的作答不會保留。', '離開', () => { clearInterval(tick); show(to); }) : (clearInterval(tick), show(to));
 const tog = (k, v) => { const a = S.set[k]; S.set[k] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; };
 const reroll = () => { const it = pool()[S.rv]; if (S.rs === 'gs') { S.rq = [toQ(it)]; return; } if (S.rf === undefined) S.rf = true; S.rq = make(it, newSeed(), false, !!(it.src && S.rf)); };
 // 弱點加強：各主題平均分配題數
 const wkRun = T => { if (!T.length) return; const n = 10, l = T.flatMap((t, i) => pickWeak(t.items, Math.floor(n / T.length) + (i < n % T.length ? 1 : 0), gsState)); S.gs.u = 'weak'; begin('gsat', l.map(toQ), { title: T.length > 1 ? '弱點加強' : T[0].title }); };
 const say = s => { $('#msg').textContent = s; };
+// 備份檔。有些手機不接受分享 .json，分享時改用 .txt，內容相同
+const bkFile = (ext, type) => { const d = new Date(), p = x => String(x).padStart(2, '0'); return new File([JSON.stringify(dump())], `李捷物理題庫紀錄_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.${ext}`, { type }); };
+try { S.share = !!navigator.canShare?.({ files: [bkFile('txt', 'text/plain')] }); } catch { S.share = false; }
+const restore = async f => { try { if (f.size > 5e6) throw Error('檔案太大，這不是題庫的備份檔。'); const c = merge(parse(await f.text())); S.bk = { t: c.add + c.upd ? `還原完成：新增 ${c.add} 筆、更新 ${c.upd} 筆。` : '還原完成。這台裝置的紀錄已經是最新的，沒有需要更新的題目。' }; } catch (e) { S.bk = { bad: 1, t: e.message + '現有的紀錄沒有變動。' }; } draw(); $('#msg').scrollIntoView({ block: 'nearest' }); };
 // 回傳 1 表示已自行重繪
 const act = {
-  go: v => { show(v); return 1; },
+  go: v => { S.bk = null; show(v); return 1; },
+  rsgo: m => { const v = getRun(m), r = v && unpack(v, byId, gsById, toQ); if (!r) { setRun(m, null); ask('這份練習的題目已經更新，無法接續。已經作答的紀錄都還在。', '知道了', () => draw()); draw(); return 1; } if (m === 'gsat') S.gs.u = v.u || ''; begin(m, r.qs, { title: r.title }); Object.assign(S.run, { sel: r.sel, done: r.done, i: r.i }); draw(1); return 1; },
+  rsdrop: m => { setRun(m, null); draw(); return 1; }, tipx: () => { save('lj-tip', 1); draw(); return 1; },
+  bkdl: () => { const f = bkFile('json', 'application/json'), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); say('已開始下載備份檔。'); return 1; },
+  bkshare: () => { navigator.share({ files: [bkFile('txt', 'text/plain')], title: '李捷物理題庫的練習紀錄' }).catch(e => { if (e.name !== 'AbortError') say('這個瀏覽器無法分享檔案，請改用下載。'); }); return 1; },
   gsu: v => { S.gs.u = v; show('gsat'); return 1; }, gsf: v => { S.gs.f = v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); }, gsn: v => { S.gs.n = +v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); },
   mkn: v => { S.mock.n = +v; save('lj-gsmock', S.mock); }, mkt: v => { S.mock.t = +v; save('lj-gsmock', S.mock); }, mkall: v => { S.mock.u = +v ? gsatUnits.map(u => u.id) : []; save('lj-gsmock', S.mock); },
   mku: v => { const a = S.mock.u; S.mock.u = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; save('lj-gsmock', S.mock); },
@@ -161,8 +178,8 @@ const act = {
   sel: v => { v = +v; const r = S.run, s = r.sel[r.i]; r.sel[r.i] = Array.isArray(s) ? (s.includes(v) ? s.filter(x => x !== v) : [...s, v]) : v; S.gridOpen = !!$('.grid')?.open; keep(); },
   check: () => { const r = S.run, q = cur(), ok = judge(q, r.sel[r.i]).ok; r.done[r.i] = true;
     if (q.gs) setGs(q.id, ok); else if (!q.part || q.part === q.of) { const a = q.part && !q.gs ? r.qs.slice(r.i - q.of + 1, r.i + 1).every((z, k) => judge(z, r.sel[r.i - q.of + 1 + k]).ok) : ok; r.mode === 'lec' ? setLec(q.id, a) : addMas(q.id, a); }
-    draw(); $('.fb').scrollIntoView({ block: Array.isArray(r.sel[r.i]) ? 'end' : 'nearest' }); return 1; },
-  next: () => { if (S.run.i + 1 < S.run.qs.length) { S.run.i++; draw(1); } else finish(); return 1; },
+    keep(); draw(); $('.fb').scrollIntoView({ block: Array.isArray(r.sel[r.i]) ? 'end' : 'nearest' }); return 1; },
+  next: () => { if (S.run.i + 1 < S.run.qs.length) { S.run.i++; keep(); draw(1); } else finish(); return 1; },
   review: v => { S.rs = v; S.rv = 0; reroll(); show('review'); return 1; }, re: reroll, rf: v => { S.rf = !!+v; reroll(); },
   rv: v => { S.rv = (S.rv + +v + pool().length) % pool().length; reroll(); draw(1); return 1; },
   mark: v => { const id = pool()[S.rv].id, m = notes[id] || {}; notes[id] = { ...m, s: m.s === v ? '' : v }; save('lj-review', notes); },
@@ -172,7 +189,7 @@ const act = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
-  if (b.dataset.a === 'zoom') { b.classList.toggle('big'); return; }
+  if (b.dataset.a === 'zoom') { if (b.classList.contains('lost')) { const i = b.querySelector('img'); b.classList.remove('lost'); i.src = i.src.split('?')[0] + '?r=' + Date.now(); return; } b.classList.toggle('big'); return; }
   if (b.dataset.a === 'anim') { const el = b.parentElement, q = bag[b.dataset.v]; b.textContent = '載入中…'; anim().then(m => m.mount(el, q.anim && !Array.isArray(q.anim) ? make(byId[q.anim])[0] : q)).catch(() => { b.textContent = '載入失敗，再按一次'; }); return; }
   const { a, v } = b.dataset; if (act[a](v)) return;
   save('lj-set2', S.set); draw(); document.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true });
@@ -188,5 +205,10 @@ $('#back').onclick = () => { const p = parent(); up(); leave(p); };
 $('#askn').onclick = () => $('#ask').close();
 addEventListener('hashchange', () => { if (S.view === 'home') draw(); });
 addEventListener('popstate', () => { if (busy()) { guard(1); leave(parent()); } else if (S.view !== 'home') { const p = parent(); up(); show(p); } });
-addEventListener('beforeunload', e => { keep(); if (busy()) e.preventDefault(); });
+addEventListener('beforeunload', e => { keep(); if (busy() && !saves(S.run)) e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+document.addEventListener('change', e => { if (e.target.id === 'bkfile' && e.target.files[0]) restore(e.target.files[0]); });
+document.addEventListener('load', e => { if (e.target.matches?.('.gfw img')) shown(e.target); }, true);
+document.addEventListener('error', e => { if (e.target.matches?.('.gfw img')) e.target.parentElement.classList.add('lost'); }, true);
+const warn = () => { $('#nosave').hidden = false; }; addEventListener('lj-nosave', warn); save('lj-ver', 1); if (broken) warn();
 draw();

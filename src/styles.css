@@ -62,8 +62,8 @@ table{width:100%;border-collapse:collapse;margin:14px 0 0;font-size:16px;font-va
 .grid{margin-top:16px}.grid div{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin-bottom:12px}.grid div button{padding:4px}.grid .has{color:var(--c);border-color:#1f6475}.grid>button{width:100%}
 /* 結果 */
 .sc{font-size:64px;font-weight:700;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}.sc span{font-size:24px;color:var(--dim)}
-.pb{display:grid;grid-template-columns:8.5em 1fr 3em;gap:10px;align-items:center;margin:8px 0;font-size:15px}.pb div{height:12px;background:var(--ctl);border-radius:6px;overflow:hidden}.pb i{display:block;height:100%;background:var(--c)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:10px}.dot.bad{border-radius:2px}
+.pb{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end;margin:12px 0;font-size:15px}.pb div{grid-column:1/-1;grid-row:2}.pb div{height:12px;background:var(--ctl);border-radius:6px;overflow:hidden}.pb i{display:block;height:100%;background:var(--c)}
+.dot{display:inline-block;width:1.5em;margin-right:4px;font-style:normal;font-weight:700;text-align:center}.dot.none{color:var(--dim)}.na{font-style:normal;font-size:13px;color:var(--dim);border:1px solid var(--dim);border-radius:6px;padding:1px 6px;margin-right:8px}
 textarea{width:100%;min-height:72px;background:var(--ctl);border:2px solid var(--line);border-radius:10px;padding:10px;font-size:16px;margin-top:8px}
 .st{margin:14px 0;display:grid;gap:10px}
 dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:22px;width:min(400px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog p{margin-bottom:18px}
@@ -92,3 +92,18 @@ sub{font-size:.7em;line-height:0}
 .gt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.gt button{text-align:left;padding:14px;border-color:var(--c);border-radius:14px}.gt strong{display:block;font-size:18px}.gt small{display:block;color:var(--dim);font-size:14px;line-height:1.5}
 .ex em.w-low{color:var(--r)}.ex em.w-mid{color:var(--y)}.ex em.w-high{color:var(--g)}
 @media (min-width:960px){.gt{max-width:800px;margin-inline:auto}}
+
+/* 附圖載入中的佔位 */
+.gfw.wait{position:relative}.gfw.wait .gf{width:min(100%,var(--w,320px));aspect-ratio:var(--r,16/9);min-height:0;background:var(--ctl);opacity:.6}
+.gfw.wait::after{white-space:nowrap;content:"圖片載入中…";position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:15px}.gfw.lost::after{content:"圖片載入失敗，點一下重試"}.gfw.lost .gf{visibility:hidden}
+
+/* 設定頁的開始按鈕固定在畫面底部 */
+.stick{position:sticky;bottom:0;z-index:1;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 10px)}
+
+/* 接續、備份與提醒 */
+.rs{border:2px solid var(--line);border-radius:14px;padding:14px 16px 8px;margin-bottom:16px}.rsi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.rsi p{flex:1 1 6.5em}.rsi button{padding-inline:12px}.rsi small{display:block;color:var(--dim);font-size:14px}
+.tip{border:2px solid var(--y);border-radius:14px;padding:14px 16px;margin-bottom:16px}.tip p{margin-bottom:10px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border:2px solid var(--c);border-radius:10px;padding:8px 14px;color:var(--c);text-decoration:none;cursor:pointer}.tip .bt{flex:1 1 auto}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.vh:focus-visible{outline:0}label:has(+.vh:focus-visible){outline:3px solid var(--y);outline-offset:2px}
+#nosave{max-width:720px;margin:12px auto 0;padding:10px 16px;border:2px solid var(--y);border-radius:10px;font-size:15px}
+@media (min-width:960px){.rs,.tip,.stick{max-width:800px;margin-inline:auto}.stick .go{display:block}}

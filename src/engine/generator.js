@@ -69,7 +69,7 @@ export const make = (it, seed = newSeed(), asFill = false, first = false) => {
     const o = it.make(r), ps = (o.parts || [o]).map(p => p.zero ? null : build(p, r, asFill, o.stem));
     if (ps.some(p => !p)) continue;
     const av = Object.assign({}, ...(o.parts || [o]).map(p => p.v || {}));               // 供詳解動畫使用
-    return ps.map((p, i) => ({ id: it.id, av, src: it.src || '', page: it.page || 0, first, sec: it.sec, type: it.type, lv: it.lv, name: it.name, sim: it.sim, ref: it.ref || '', stem: o.stem || '', part: o.parts ? i + 1 : 0, of: ps.length, tries: k, ...p, fig: o.parts ? o.fig || '' : p.fig, pfig: o.parts ? p.fig : '' }));
+    return ps.map((p, i) => ({ id: it.id, av, src: it.src || '', page: it.page || 0, first, sec: it.sec, type: it.type, lv: it.lv, name: it.name, sim: it.sim, ref: it.ref || '', stem: o.stem || '', part: o.parts ? i + 1 : 0, of: ps.length, tries: k, mk: [seed, +asFill, +first], ...p, fig: o.parts ? o.fig || '' : p.fig, pfig: o.parts ? p.fig : '' }));
   }
   throw Error('無法產生題目 ' + it.id);
 };

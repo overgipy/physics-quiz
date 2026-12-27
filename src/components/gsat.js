@@ -5,6 +5,7 @@ import { topics, stat, weakList, MIN, FEW, LOW, HIGH } from '../engine/gsPaper.j
 import { judge, ready } from '../engine/evaluator.js';
 import { fx } from '../engine/generator.js';
 import { btn, bag, esc } from './quiz.js';
+import { resumeBox } from './pages.js';
 const okS = x => gsState(x.id) === 'ok', cnt = l => l.filter(okS).length;
 const meter = (a, b) => `<div class="meter" role="img" aria-label="答對 ${a}，共 ${b}"><i style="width:${b ? a / b * 100 : 0}%"></i></div>`;
 export const NS = [5, 10, 20, 0];
@@ -24,7 +25,7 @@ export const mockPage = S => {
     <section class="f"><h2>題數</h2><div class="row">${MN.map(n => btn('mkn', n, n + ' 題', m.n === n)).join('')}</div></section>
     <section class="f"><h2>作答時間</h2><div class="row">${MT.map(([k, t]) => btn('mkt', k, t || `${k * m.n} 分鐘`, m.t === k)).join('')}</div></section>
     <section class="f"><h2>考試範圍</h2><div class="secs">${gsatUnits.map(u => btn('mku', u.id, `<span>${u.title}</span><span class="dim num">${u.items.length} 題</span>`, m.u.includes(u.id))).join('')}</div><div class="row after">${btn('mkall', all ? 0 : 1, all ? '全部取消' : '全選')}</div></section>
-    <button class="go" data-a="mkgo" ${m.u.length ? '' : 'disabled'}>${m.u.length ? `開始測驗：${cap} 題，${mins ? mins + ' 分鐘' : '不限時'}` : '請至少選一個單元'}</button>
+    <div class="stick"><button class="go" data-a="mkgo" ${m.u.length ? '' : 'disabled'}>${m.u.length ? `開始測驗：${cap} 題，${mins ? mins + ' 分鐘' : '不限時'}` : '請至少選一個單元'}</button></div>
     <p class="dim foot">滿分 100 分，每題配分相同。多選題每題有 n 個選項，錯 k 個得 (n－2k)/n，最低 0 分。最近三份考過的題目會盡量避開。</p>
     ${h.length ? `<section class="f"><h2>最近的成績</h2><ul class="ex flat">${h.slice(-8).reverse().map(x => `<li><span>${x.t}<small>${x.d}・${x.n} 題</small></span><em class="num">${x.s} 分</em></li>`).join('')}</ul></section>` : ''}`;
 };
@@ -42,6 +43,7 @@ export const weakPage = () => {
 export const gsatPage = S => {
   const g = S.gs, u = gsatUnits.find(x => x.id === g.u); if (g.u === 'mock') return mockPage(S); if (g.u === 'weak') return weakPage();
   if (!u) return `<div class="hd"><h1>學測物理專區</h1><p class="dim">依學測範圍分成八個單元，題目選自複習講義、題本與學測考題。</p></div>
+    ${resumeBox(['gsat'])}
     <div class="gt">${btn('gsu', 'mock', '<strong>學測模擬卷</strong><small>計時作答，交卷看成績</small>')}${btn('gsu', 'weak', '<strong>弱點分析</strong><small>找出最該加強的主題</small>')}</div>
     <nav class="modes">${gsatUnits.map(x => `<button class="mode" data-a="gsu" data-v="${x.id}"><b class="no">${x.no}</b><span><strong>${x.title}</strong><small>${x.desc}</small>${meter(cnt(x.items), x.items.length)}<small class="num">已答對 ${cnt(x.items)} / ${x.items.length}</small></span></button>`).join('')}</nav>`;
   const row = (id, t, l) => { const p = gsPick(l, g); return `<li><button data-a="gsgo" data-v="${id}" ${p.length ? '' : 'disabled'}><span><b>${t}</b><small>已答對 ${cnt(l)} / ${l.length}</small></span><em>${p.length ? `開始 ${p.length} 題` : g.f === 'redo' ? '沒有錯題' : '已全部答對'}</em></button></li>`; };

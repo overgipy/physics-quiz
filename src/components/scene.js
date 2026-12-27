@@ -1,6 +1,7 @@
 // 場景圖：用「實際座標」（y 向上）描述圖形，自動等比縮放到 320 寬。各元素：
 // ['p', 點, 色, 粗, 虛線]、['l', x1,y1,x2,y2, 色, 粗, 虛線]、['d', x,y, 半徑px, 色]、['c', x,y, 半徑, 色, 虛線, 填色]、['f', 點, 填色, 邊色]
 // ['t', x,y, 文字, 色, 對齊, dx,dy]、['a', x,y, dx,dy(px), 色, 文字]、['v', x1,y1,x2,y2, 色, 文字]（實際座標箭頭）、['g', y]（地面）、['w', x]（牆面）、['h', y, x0, x1]（天花板）、['z', x1,y1,x2,y2, 圈數, 色]（彈簧）、['m', x1,y1,x2,y2, 文字, 色]（尺寸標示）、['q', x,y, a1,a2, 半徑px, 文字, 色]（角度弧）
+import { fit } from './fit.js';
 import { Fig } from './diagrams.js';
 const { T, L, A, W, C, Y, R, M, B } = Fig.kit, col = { W, C, Y, R, M, B, G: '#5fd38a', D: '#24324a', N: 'none' }, k = c => col[c] ?? c ?? W;
 export const scene = (alt, I, { h = 190, w = 320, pad = 30, lr = pad, box, sx } = {}) => {
@@ -23,7 +24,8 @@ export const scene = (alt, I, { h = 190, w = 320, pad = 30, lr = pad, box, sx } 
     w: i => { const z = +f(x(i[1])), a = i[2] === undefined ? 10 : +f(y(i[2])), b = i[3] === undefined ? h - 10 : +f(y(i[3])), lo = Math.min(a, b), hi = Math.max(a, b), e = i[4] ?? 1; let o = L(z, lo, z, hi, W, 2); for (let q = lo + 8; q < hi; q += 12) o += L(z, q, z + 7 * e, q - 6, M, 1); return o; },
     m: i => { const a = x(i[1]), b = y(i[2]), c = x(i[3]), d = y(i[4]), q = Math.hypot(c - a, d - b) || 1, nx = -(d - b) / q * 5, ny = (c - a) / q * 5, cc = k(i[6] ?? 'M'); const vert = Math.abs(c - a) < Math.abs(d - b); return L(+f(a), +f(b), +f(c), +f(d), cc, 1.2) + L(+f(a - nx), +f(b - ny), +f(a + nx), +f(b + ny), cc, 1.2) + L(+f(c - nx), +f(d - ny), +f(c + nx), +f(d + ny), cc, 1.2) + T(+f((a + c) / 2 + (vert ? (i[7] ? -7 : 7) : 0)), +f((b + d) / 2 + (vert ? 5 : i[7] ? -7 : 16)), i[5], cc, vert ? (i[7] ? 'end' : 'start') : 'middle'); },
     q: i => { const [, a, b, a1, a2, r, tx, c] = i, X0 = x(a), Y0 = y(b), g = z => z * Math.PI / 180, m = g((a1 + a2) / 2); let p = ''; for (let j = 0; j <= 16; j++) { const u = g(a1 + (a2 - a1) * j / 16); p += f(X0 + r * Math.cos(u)) + ',' + f(Y0 - r * Math.sin(u)) + ' '; } return `<polyline points="${p}" fill="none" stroke="${k(c ?? 'Y')}" stroke-width="1.5"/>` + (tx ? T(+f(X0 + (r + 13) * Math.cos(m)), +f(Y0 - (r + 13) * Math.sin(m) + 5), tx, k(c ?? 'Y')) : ''); } };
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${alt}">${I.map(i => out[i[0]](i)).join('')}</svg>`;
+  const body = I.map(i => out[i[0]](i)).join('');
+  return `<svg viewBox="${fit(w, h, body)}" role="img" aria-label="${alt}">${body}</svg>`;
 };
 // 拋體軌跡點列
 export const parab = (vx, vy, T, { x = 0, y = 0, g = 10, N = 40 } = {}) => Array.from({ length: N + 1 }, (_, i) => { const t = T * i / N; return [x + vx * t, y + vy * t - g * t * t / 2]; });
