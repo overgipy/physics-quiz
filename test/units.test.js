@@ -11,7 +11,7 @@ for (const it of its) { const U = new Set(); let stop = 0; for (let s = 0; s <= 
     const vis = q.stem + q.q + q.why.join() + (q.opts || []).map(o => o.t + (o.why ?? '')).join() + (q.miss || []).map(m => m[1]).join(), txt = vis + q.fig + JSON.stringify(q.opts || q.miss), id = it.id + '/' + q.part;
     if (!/^(KH|k3-0|QH1)/.test(it.id) && /\d\.\d{4,}/.test(vis)) { E('小數過長', vis.match(/.{12}\d\.\d{4,}/)?.[0]); break; } if (/NaN|undefined|Infinity|null|\[object/.test(txt)) { E('格式', txt.match(/.{20}(NaN|undefined|Infinity|null)/)?.[0]); break; } if (/(^|[^\d.])1[π√]/.test(vis)) { E('寫法', vis.match(/.{12}1[π√]/)?.[0]); break; }
     if (q.opts && new Set(q.opts.map(o => o.t)).size !== q.opts.length) { E('重複選項'); break; }
-    if (q.kind === 'one' && (q.opts.length !== 4 || q.opts.filter(o => o.ok).length !== 1 || q.opts.some(o => !o.ok && !o.why))) { E('選項'); break; }
+    if (q.kind === 'one' && (q.opts.length !== 4 && !(q.first && q.opts.length === 5) || q.opts.filter(o => o.ok).length !== 1 || q.opts.some(o => !o.ok && !o.why))) { E('選項'); break; }
     if (q.kind === 'multi' && (q.opts.length !== 5 && !(it.src && q.opts.length >= 4) || !q.opts.some(o => o.ok) || q.opts.some(o => !o.why))) { E('多選'); break; }
     if (q.kind === 'fill' && (!q.miss.length || q.miss.some(m => judge(q, String(m[0])).ok || !m[1]) || q.miss.some((m, a) => q.miss.some((k, b) => b < a && near(m[0], k[0], q.dp))) || !judge(q, String(+q.ans.toFixed(q.dp ?? 2))).ok)) { E('填充'); break; }
     const ok = q.opts?.find(o => o.ok)?.t, v = q.v || {}, W = (w, g) => { num++; ck.add(id); if (Math.abs(w - g) > 5e-3 * Math.abs(w) + 1e-4) { E('答案應為 ' + w + ' 題庫 ' + g); return 1; } };

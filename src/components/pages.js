@@ -12,18 +12,18 @@ const mode = (v, no, t, d, a, b, w) => `<button class="mode" data-a="go" data-v=
 
 // 做到一半的練習
 export const RT = { lec: '講義範例重練', drill: '變化題反覆訓練', gsat: '學測物理專區' };
-export const resumeBox = ms => { const l = ms.map(m => [m, getRun(m)]).filter(x => x[1]); return l.length ? `<section class="f rs"><h2>上次做到一半</h2>${l.map(([m, v]) => `<div class="rsi"><p>${RT[m]}<small>${v.t ? esc(v.t) + '・' : ''}已答 ${+v.a} / ${+v.n} 題</small></p>${btn('rsgo', m, '接續', undefined, 'pri')}${btn('rsdrop', m, '不用了')}</div>`).join('')}</section>` : ''; };
+export const resumeBox = (ms, mock) => { const l = ms.map(m => [m, getRun(m)]).filter(x => x[1]), k = mock && load('lj-gsrun', null); return l.length || k ? `<section class="f rs"><h2>上次做到一半</h2>${l.map(([m, v]) => `<div class="rsi"><p>${RT[m]}<small>${v.t ? esc(v.t) + '・' : ''}已答 ${+v.a} / ${+v.n} 題</small></p>${btn('rsgo', m, '接續', undefined, 'pri')}${btn('rsdrop', m, '不用了')}</div>`).join('')}${k ? `<div class="rsi"><p>學測模擬卷<small>${esc(k.t)}・已答 ${+k.a} / ${k.ids.length} 題，尚未交卷</small></p>${btn('mkres', '', '接續', undefined, 'pri')}${btn('mkdrop', '', '不用了')}</div>` : ''}</section>` : ''; };
 // App 內建瀏覽器：紀錄和一般瀏覽器分開，而且容易被清掉
 export const inApp = (ua = navigator.userAgent) => /\bLine\//i.test(ua) ? 'LINE' : /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook' : /MicroMessenger/.test(ua) ? '微信' : '';
 const tip = () => { const a = inApp(); return a && !load('lj-tip', 0) ? `<section class="tip" role="note"><p><b>你正在 ${a} 裡面開啟題庫。</b>建議改用 Safari 或 Chrome 開啟，練習紀錄才不容易消失。可以從 ${a} 的選單選擇「用瀏覽器開啟」。</p><div class="row">${a === 'LINE' ? '<a class="bt" href="?openExternalBrowser=1">改用瀏覽器開啟</a>' : ''}${btn('tipx', '', '知道了')}</div></section>` : ''; };
 export const backup = S => { const t = tally(dump().data), m = S.bk || {}; return `<div class="hd"><h1>備份與還原紀錄</h1><p class="dim">練習紀錄保存在這台裝置的瀏覽器裡。換手機、換瀏覽器或清除瀏覽資料之前，先存一份備份。</p></div>
   <section class="f"><h2>目前的紀錄</h2><p class="num">講義範例 ${t.lec} 個、變化題 ${t.mas} 種、學測專區 ${t.gsat} 題</p></section>
-  <section class="f"><h2>備份</h2><div class="row">${btn('bkdl', '', '下載備份檔', undefined, 'pri')}${S.share ? btn('bkshare', '', '分享到其他 App') : ''}</div><p class="dim" style="margin-top:10px">檔案裡只有題號、對錯和時間，沒有姓名或個人資料。</p></section>
-  <section class="f"><h2>還原</h2><label class="bt" for="bkfile">選擇備份檔</label><input type="file" id="bkfile" class="vh" accept=".json,.txt,application/json,text/plain"><p class="dim" style="margin-top:10px">備份會和這台裝置的紀錄合併。同一題兩邊都做過時，以比較新的那次為準，不會清掉現有的紀錄。</p></section>
+  <section class="f"><h2>備份</h2><div class="row">${btn('bkdl', '', '下載備份檔', undefined, 'pri')}${S.share ? btn('bkshare', '', '分享到其他 App') : ''}${btn('bkcopy', '', '複製備份文字')}</div><div id="bkout" hidden><textarea id="bktext" class="bkt" readonly aria-label="備份文字"></textarea></div><p class="dim" style="margin-top:10px">檔案裡只有題號、對錯和時間，沒有姓名或個人資料。</p></section>
+  <section class="f"><h2>還原</h2><label class="bt" for="bkfile">選擇備份檔</label><input type="file" id="bkfile" class="vh" accept=".json,.txt,application/json,text/plain"><label for="bkin" style="display:block;margin-top:16px">或貼上備份文字</label><textarea id="bkin" class="bkt" autocomplete="off" spellcheck="false"></textarea><div class="row">${btn('bkpaste', '', '用貼上的文字還原')}</div><p class="dim" style="margin-top:10px">備份會和這台裝置的紀錄合併。同一題兩邊都做過時，以比較新的那次為準，不會清掉現有的紀錄。</p></section>
   <p id="msg" role="status" class="${m.bad ? 'bad' : 'good'}">${m.t ? esc(m.t) : ''}</p>`; };
 
 export const home = () => `${tip()}<div class="hd"><h1>李捷物理題庫</h1><p class="dim">先把上課範例重做一遍，再用變化題練熟${examOn() ? '，最後計時測驗' : ''}。</p></div>
-  ${resumeBox(['lec', 'drill', 'gsat'])}
+  ${resumeBox(['lec', 'drill', 'gsat'], 1)}
   <nav class="modes">
   ${mode('lec', 1, '講義範例重練', '重做上課講義的範例，答錯會換數字再練', cnt(lectures, okL), lectures.length, '已精熟')}
   ${mode('drill', 2, '變化題反覆訓練', '題型不變、數字每次不同，練到連對三次', cnt(drills, okM), drills.length, '已熟練')}

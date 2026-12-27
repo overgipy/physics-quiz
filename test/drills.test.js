@@ -34,7 +34,7 @@ for(const it of c.B[0].items){const u=new Set();let mt=0,stop=false;
    if(/NaN|undefined|Infinity|null|\[object/.test(txt)){E('格式');break}
    if(q.opts&&new Set(q.opts.map(o=>o.t)).size!==q.opts.length){E('重複選項');break}
    if(['one','pic','step'].includes(q.kind)&&(q.opts.length!==4||q.opts.filter(o=>o.ok).length!==1||q.opts.some(o=>!o.ok&&!o.why))){E('選項');break}
-   if(q.kind==='multi'&&(q.opts.length!==5||!q.opts.some(o=>o.ok))){E('多選');break}
+   if(q.kind==='multi'&&(q.opts.length!==5||q.opts.filter(o=>o.ok).length<2)){E('多選');break}
    if(q.ans!==undefined){const f=q.v?.c?Kc[q.v.c]:K[it.id];if(!f){E('缺驗算');break}
     const e=f(q.v);if(Math.abs(e-q.ans)>2e-3*Math.max(1,e)){E('答案 '+e);break}
     if(q.opts){const sh=parseFloat(q.opts.find(o=>o.ok).t);if(Math.abs(e-sh)>.006+2e-3*e){E('顯示');break}}

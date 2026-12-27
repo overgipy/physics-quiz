@@ -148,6 +148,9 @@ const act = {
   rsgo: m => { const v = getRun(m), r = v && unpack(v, byId, gsById, toQ); if (!r) { setRun(m, null); ask('這份練習的題目已經更新，無法接續。已經作答的紀錄都還在。', '知道了', () => draw()); draw(); return 1; } if (m === 'gsat') S.gs.u = v.u || ''; begin(m, r.qs, { title: r.title }); Object.assign(S.run, { sel: r.sel, done: r.done, i: r.i }); draw(1); return 1; },
   rsdrop: m => { setRun(m, null); draw(); return 1; }, tipx: () => { save('lj-tip', 1); draw(); return 1; },
   bkdl: () => { const f = bkFile('json', 'application/json'), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); say('已開始下載備份檔。'); return 1; },
+  bkcopy: () => { const t = JSON.stringify(dump()), el = $('#bktext'), long = t.length > 4500 ? '內容較長，請貼到備忘錄或電子郵件，貼到聊天訊息可能會被截斷。' : ''; el.value = t; $('#bkout').hidden = false;
+    const no = () => { el.focus(); el.select(); say('這裡無法自動複製，請長按上方框裡的備份文字，全選後複製。' + long); }; (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => say('已複製備份文字。' + long), no); return 1; },
+  bkpaste: () => { const t = $('#bkin').value.trim(); if (!t) { say('請先把備份文字貼到框裡。'); return 1; } restore({ size: t.length, text: async () => t }); return 1; },
   bkshare: () => { navigator.share({ files: [bkFile('txt', 'text/plain')], title: '李捷物理題庫的練習紀錄' }).catch(e => { if (e.name !== 'AbortError') say('這個瀏覽器無法分享檔案，請改用下載。'); }); return 1; },
   gsu: v => { S.gs.u = v; show('gsat'); return 1; }, gsf: v => { S.gs.f = v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); }, gsn: v => { S.gs.n = +v; save('lj-gsset', { f: S.gs.f, n: S.gs.n }); },
   mkn: v => { S.mock.n = +v; save('lj-gsmock', S.mock); }, mkt: v => { S.mock.t = +v; save('lj-gsmock', S.mock); }, mkall: v => { S.mock.u = +v ? gsatUnits.map(u => u.id) : []; save('lj-gsmock', S.mock); },
@@ -193,8 +196,8 @@ document.addEventListener('click', e => {
   if (b.dataset.a === 'anim') { const el = b.parentElement, q = bag[b.dataset.v]; b.textContent = '載入中…'; anim().then(m => m.mount(el, q.anim && !Array.isArray(q.anim) ? make(byId[q.anim])[0] : q)).catch(() => { b.textContent = '載入失敗，再按一次'; }); return; }
   const { a, v } = b.dataset; if (act[a](v)) return;
   save('lj-set2', S.set); draw(); document.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true });
-document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view === 'drill') S.uo = [...document.querySelectorAll('details.un[open]')].map(d => d.dataset.u); }, true);
 });
+document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view === 'drill') S.uo = [...document.querySelectorAll('details.un[open]')].map(d => d.dataset.u); }, true);
 document.addEventListener('toggle', e => { if (e.target.dataset?.sec && S.view === 'lec') S.open = [...document.querySelectorAll('details.sec[open]')].map(d => d.dataset.sec); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fillin' && $('#chk') && !$('#chk').disabled) act.check(); });
 document.addEventListener('input', e => {
