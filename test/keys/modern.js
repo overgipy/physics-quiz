@@ -37,7 +37,7 @@ export const K = {
   QF7: v => v.w === 3 ? 13.6 * v.m : [-Ek(v.k, v.Z), hc / -Ek(v.k, v.Z), .053 * bohr(v.k, v.Z).r][v.w], QF10: v => { if (v.w === 0) return v.a / (v.k / 2); return v.k * v.k; },
   QG2: v => { const D = v.A - 4, u = 1 / 4, V = 1 / D; return [u / V, v.E * (D * V * V) / (4 * u * u) * 1e3, v.E * (1 + (D * V * V) / (4 * u * u))][v.w]; }, QG3: v => { if (v.w < 2) return null; let N = v.A - v.Z; for (let i = 0; i < v.x; i++) N -= 2; for (let i = 0; i < v.y; i++) N--; return N; }, QG4: v => { const T = k => 1 / -Math.log2(1 - (2 ** k - 1) / 2 ** k); return T(v.a) / T(v.b); },
   QG5: v => v.w ? (v.N - v.N * v.p) * v.p : 100 * Math.exp(-Math.log(v.k) / v.t * (v.t + v.s)), QG6: v => null, QG7: v => 100 * (1 - half(v.T, v.t)), QG10: v => v.w === 2 ? null : v.w ? (v.A / v.B) ** (1 / 3) : 1.2 * v.A ** (1 / 3),
-  QH1: v => { const D = { '⁴He＋⁹Be → ¹²C＋¹n': 4.0026 + 9.0122 - 12 - 1.0087, '¹H＋⁷Li → 2 ⁴He': 1.0073 + 7.016 - 2 * 4.0026, '²H＋³H → ⁴He＋¹n': 2.0141 + 3.016 - 4.0026 - 1.0087 }[v.t]; return v.w ? D * 1.66e-27 * c * c * 1e12 : D * 931.5 + v.K; }, QH2: v => { const P = 4 * PI * (v.R0 * 1e11) ** 2 * v.I * 1e3; return v.w ? P / 1e24 : P / c / c / 1e8; },
+  QH1: v => { const D = { '⁴He＋⁹Be → ¹²C＋¹n': 4.0026 + 9.0122 - 12 - 1.0087, '¹H＋⁷Li → 2 ⁴He': 1.0078 + 7.016 - 2 * 4.0026, '²H＋³H → ⁴He＋¹n': 2.0141 + 3.016 - 4.0026 - 1.0087 }[v.t]; return v.w ? D * 1.66e-27 * c * c * 1e12 : D * 931.5 + v.K; }, QH2: v => { const P = 4 * PI * (v.R0 * 1e11) ** 2 * v.I * 1e3; return v.w ? P / 1e24 : P / c / c / 1e8; },
 };
 const Q = { 軌道半徑: 'r', 速率: 'v', 動量: 'v', 動能: 'K', 束縛能: 'E', 角動量: 'L', 週期: 'T', 物質波波長: 'lam', 所受的靜電力: 'F', 在原子核處造成的磁場: 'B', 角速率: 'w' };
 export const TXT = {

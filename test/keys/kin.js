@@ -91,7 +91,7 @@ export const TF = {
   KA4: (v, t) => is(t, [['此時的影長', v.x * v.h / (v.L - v.h)], ['最前端的速度', v.v * v.L / (v.L - v.h)], ['作等速', true], ['加速運動', false], ['變長的速率', v.v * v.h / (v.L - v.h)], ['越長', true], ['越短', false]]),
   KA5: (v, t) => is(t, [['時開啟', v.T], ['平均速度', v.V / 2], ['平均加速度', v.U / v.E], ['等速度運動', true], ['靜止不動', false], ['先向上', false], ['繼續向下', true]]),
   KA8: (v, t) => { const X = q => v.x0 + v.b * q - v.a * q * q, V = q => D(X, q), T = v.b / 2 / v.a; return is(t, [['初速度', v.b], ['加速度為', -2 * v.a], ['最大正向', X(T) - v.x0], ['路徑長', absI(V, v.t)], ['增加', V(T + 1) < 0], ['減少', false]]); },
-  KA12: (v, t) => { const P = [0, 2, 3, 1.6, 0, -1.6, 0], i = 'OABCDEF'.indexOf(t[0]), m = P[i] + P[i + 1], a = P[i + 1] - P[i]; return [m > 0 && a < 0, m < 0 && a < 0, m * a > 0][v.k]; },
+  KA12: (v, t) => { const P = [0, 2, 3, 1.6, 0, -1.6, 0], i = 'OABCDEF'.indexOf(t[0]), m = P[i] + P[i + 1], a = P[i + 1] - P[i]; return [m > 0 && a < 0, m * a < 0, m * a > 0][v.k]; },
   KA17: (v, t) => { const [a, b] = nums(t).slice(-2), f = x => { const u = ((x / v.T) % 1 + 1) % 1; return u < .25 ? 4 * u : u < .75 ? 2 - 4 * u : 4 * u - 4; }; return Math.abs(simp(f, a, b, 8000)) < 1e-3 * v.T; },
   KA18: (v, t) => { const A = t => t < v.p ? v.a : v.b, V = t => t <= v.p ? v.v0 + v.a * t : v.v0 + v.a * v.p + v.b * (t - v.p), d = simp(V, 0, v.p) + simp(V, v.p, v.T); return is(t, [['平均速度', d / v.T], ['末的位置', v.x0 + d], ['末的速度最大', nums(t)[0] === v.p], ['末的速度為', V(v.p + 1)], ['不是等加速度', true], ['是等加速度', false]]); },
   KB8: (v, t) => { const m = S((v.p ** 2 + v.q ** 2) / 2); return is(t, [['v₁＝', (v.p + v.q) / 2], ['v₂＝', m], ['等減速運動，仍', true], ['等減速運動，則', false], ['等於 v₁', true], ['等於 v₂', false], ['v₂＞v₁', true], ['v₂＜v₁', false]]); },

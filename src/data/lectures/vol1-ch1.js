@@ -210,7 +210,7 @@ u3.add(14, 49, '觀念', '圓內的光滑弦', r => {
 
 const u4 = unit('k1-4', '相對運動', '1-4');
 u4.add(1, 55, '計算', '相對速度', r => {
-  const [b, c, a, d] = r.first ? [2, 3.5, 1, 3] : r.pick([[1.5, 3, 2, 4], [2, 4, 1.5, 5], [1, 2.5, 2, 3], [2.5, 4, 1, 3]]), P = (who, tgt, x, wa) => ({ q: `當 A 以 ${wa} m/s 往前時，${who} 看 ${tgt} 的速度為何？（向右為正）`, ok: n(x) + ' m/s', bad: [[n(-x) + ' m/s', '「甲看乙」＝v乙－v甲。'], [n(Math.abs(x) + 2 * Math.min(wa, 9) - (x > 0 ? 0 : 0)) + ' m/s', '相對速度要相減，不是相加。'], [n({ A: wa, B: b, C: c }[tgt]) + ' m/s', '這是對地的速度。'], ['0 m/s', '兩人的速度不同。']], v: { a: { A: wa, B: b, C: c }[who], b: { A: wa, B: b, C: c }[tgt] }, why: ['「甲看乙」的速度＝v乙－v甲。', `${{ A: wa, B: b, C: c }[tgt]}－${{ A: wa, B: b, C: c }[who]}＝${n(x)} m/s。`] });
+  const [b, c, a, d] = r.first ? [2, 3.5, 1, 3] : r.pick([[1.5, 3, 2, 4], [2, 4, 1.5, 5], [1, 2.5, 2, 3], [2.5, 4, 1, 3]]), P = (who, tgt, x, wa) => ({ q: `當 A 以 ${wa} m/s 往前時，${who} 看 ${tgt} 的速度為何？（向右為正）`, ok: n(x) + ' m/s', bad: [[n(-x) + ' m/s', '「甲看乙」＝v乙－v甲。'], [n({ A: wa, B: b, C: c }[who] + { A: wa, B: b, C: c }[tgt]) + ' m/s', '相對速度要相減，不是相加。'], [n({ A: wa, B: b, C: c }[tgt]) + ' m/s', '這是對地的速度。'], ['0 m/s', '兩人的速度不同。']], v: { a: { A: wa, B: b, C: c }[who], b: { A: wa, B: b, C: c }[tgt] }, why: ['「甲看乙」的速度＝v乙－v甲。', `${{ A: wa, B: b, C: c }[tgt]}－${{ A: wa, B: b, C: c }[who]}＝${n(x)} m/s。`] });
   return { stem: `A 在地面上走，B、C 在旁邊的自動步道上，對地速度分別為向右 ${n(b)} m/s 與 ${n(c)} m/s。`, fig: KF.walk(['?', n(b), n(c)]), parts: [P('A', 'B', b - a, a), P('A', 'C', c - a, a), P('B', 'A', a - b, a), P('C', 'A', d - c, d)] };
 });
 u4.add(2, 56, '計算', '電梯內落下的鋼珠', r => {
