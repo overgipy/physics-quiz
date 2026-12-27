@@ -107,3 +107,5 @@ sub{font-size:.7em;line-height:0}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.vh:focus-visible{outline:0}label:has(+.vh:focus-visible){outline:3px solid var(--y);outline-offset:2px}
 #nosave{max-width:720px;margin:12px auto 0;padding:10px 16px;border:2px solid var(--y);border-radius:10px;font-size:15px}
 @media (min-width:960px){.rs,.tip,.stick{max-width:800px;margin-inline:auto}.stick .go{display:block}}
+/* 與首頁、實驗網站互相連結 */
+.sites{display:flex;gap:8px;padding-top:16px}.sites a{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:10px;background:var(--ctl);color:var(--c);text-decoration:none;font-weight:700}.sites a:hover{border-color:var(--c)}.sites+.hd{padding-top:18px}@media (min-width:960px){.sites{max-width:800px;margin-inline:auto}}

@@ -22,7 +22,7 @@ export const backup = S => { const t = tally(dump().data), m = S.bk || {}; retur
   <section class="f"><h2>還原</h2><label class="bt" for="bkfile">選擇備份檔</label><input type="file" id="bkfile" class="vh" accept=".json,.txt,application/json,text/plain"><label for="bkin" style="display:block;margin-top:16px">或貼上備份文字</label><textarea id="bkin" class="bkt" autocomplete="off" spellcheck="false"></textarea><div class="row">${btn('bkpaste', '', '用貼上的文字還原')}</div><p class="dim" style="margin-top:10px">備份會和這台裝置的紀錄合併。同一題兩邊都做過時，以比較新的那次為準，不會清掉現有的紀錄。</p></section>
   <p id="msg" role="status" class="${m.bad ? 'bad' : 'good'}">${m.t ? esc(m.t) : ''}</p>`; };
 
-export const home = () => `${tip()}<div class="hd"><h1>李捷物理題庫</h1><p class="dim">先把上課範例重做一遍，再用變化題練熟${examOn() ? '，最後計時測驗' : ''}。</p></div>
+export const home = () => `${tip()}<nav class="sites" aria-label="李捷物理的其他網站"><a href="https://overgipy.github.io/">首頁</a><a href="https://overgipy.github.io/GP-Physics/">物理實驗室</a></nav><div class="hd"><h1>李捷物理題庫</h1><p class="dim">先把上課範例重做一遍，再用變化題練熟${examOn() ? '，最後計時測驗' : ''}。</p></div>
   ${resumeBox(['lec', 'drill', 'gsat'], 1)}
   <nav class="modes">
   ${mode('lec', 1, '講義範例重練', '重做上課講義的範例，答錯會換數字再練', cnt(lectures, okL), lectures.length, '已精熟')}
