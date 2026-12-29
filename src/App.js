@@ -1,17 +1,19 @@
 // 狀態與流程。S 是純資料，畫面由 components/ 產生，題目由 engine/ 產生。
 import { make, draw as pick, newSeed } from './engine/generator.js';
 import { judge, ready, blank } from './engine/evaluator.js';
-import { load, save, setGs, gsState, lecState, setLec, addMas, getRun, setRun, dump, parse, merge, now, broken } from './engine/storage.js';
+import { load, save, setGs, gsState, lecState, setLec, addMas, getRun, setRun, dump, parse, merge, now, broken, resetIds, resetAll } from './engine/storage.js';
 import { pack, unpack } from './engine/resume.js';
 import { buildPaper, score, credit } from './engine/paper.js';
 import { reviewMd } from './engine/exportReviewMd.js';
 import { lectures, drills, lectureUnits, drillUnits } from './data/curriculum.js';
 import { exams } from './data/exams/index.js';
-import { card, opts, feedback, recap, reviewOne, btn, esc, bag } from './components/quiz.js';
+import { card, opts, feedback, recap, reviewOne, btn, esc, bag, vidBox } from './components/quiz.js';
 import * as P from './components/pages.js';
 import { gsat, gsatUnits, toQ } from './data/gsat/index.js';
-import { gsatPage, gsPick, bar } from './components/gsat.js';
+import { gsatPage, gsPick, bar, rescue } from './components/gsat.js';
 import { buildMock, pickWeak, topics, weakList } from './engine/gsPaper.js';
+
+import { parseGo, linkOf } from './engine/deeplink.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), byId = Object.fromEntries([...lectures, ...drills].map(x => [x.id, x]));
 const allSecs = drillUnits.flatMap(u => u.secs);
@@ -53,7 +55,7 @@ const mockEnd = (r, all, oks, k, n) => {
   r.weak = miss.slice(0, 3).map(x => x[0].key);
   return `<div class="hd"><p class="sc">${Math.round(score(r.qs, r.sel))}<span> 分</span></p><p>${r.title}。${r.late ? '時間到，已自動交卷。' : ''}全對 ${k} 題，共 ${n} 題${blankN ? `，未作答 ${blankN} 題` : ''}。</p></div>
   <section class="f"><h2>各單元表現</h2>${us.map(([u, l]) => row(u.title, l)).join('')}<p class="dim">長條是得分率（含多選部分給分），右邊是全對題數。</p></section>
-  <section class="f"><h2>這份失分較多的主題</h2>${miss.length ? miss.slice(0, 3).map(([t, l]) => row(t.title, l)).join('') + `<button class="go slim" data-a="mkweak">針對這些主題練 10 題</button>` : '<p>全部答對，沒有失分的主題。</p>'}<div class="row after">${btn('gsu', 'weak', '看完整弱點分析')}</div></section>
+  <section class="f"><h2>這份失分較多的主題</h2>${miss.length ? miss.slice(0, 3).map(([t, l]) => row(t.title, l) + `<details class="wm"><summary>補救這個主題：練題、看講解</summary><div class="wa">${rescue(t)}</div></details>`).join('') + `<button class="go slim" data-a="mkweak">針對這些主題練 10 題</button>` : '<p>全部答對，沒有失分的主題。</p>'}<div class="row after">${btn('gsu', 'weak', '看完整弱點分析')}</div></section>
   <section class="f"><h2>逐題解析</h2>${all.map(x => recap(x[0], x[1], x[2] + 1)).join('')}</section>
   <div class="row after">${btn('mkgo', '', '同設定再考一份')}${btn('gsu', 'mock', '回模擬卷設定')}</div>`;
 };
@@ -63,26 +65,27 @@ const end = () => {
     const ids = [...new Set(r.qs.map(q => q.id))], redo = ids.filter(id => lecState(id) !== 'ok');
     return `<div class="hd"><p class="sc">${ids.length - redo.length}<span> / ${ids.length} 個範例通過</span></p></div>
     <section class="f"><h2>這次的範例</h2><ul class="ex flat">${ids.map(id => `<li><span>${byId[id].src}　${byId[id].name}</span><em class="${lecState(id)}">${lecState(id) === 'ok' ? '已精熟' : '待重練'}</em></li>`).join('')}</ul></section>
-    ${bad.length ? `<section class="f"><h2>答錯的小題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section>` : ''}
+    ${vidBox(bad)}${bad.length ? `<section class="f"><h2>答錯的小題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section>` : ''}
     ${redo.length ? `<button class="go" data-a="lecredo">換數字重練 ${redo.length} 個範例</button>` : ''}<div class="row after">${btn('go', 'lec', '回講義範例')}</div>`;
   }
   if (r.gs) return mockEnd(r, all, oks, k, n);
   if (r.mode === 'exam') return examEnd(r, all, oks, k, n);
-  if (r.mode === 'gsat') return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title}。${bad.length ? `答錯 ${bad.length} 題，已收進「只練錯題」。` : '全部答對。'}</p></div>${bad.length ? `<section class="f"><h2>錯題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section><button class="go" data-a="gsredo">重做這 ${bad.length} 題</button>` : ''}<div class="row after">${S.gs.u === 'weak' ? btn('gsu', 'weak', '看弱點分析') + btn('gsu', '', '回學測專區') : btn('go', 'gsat', '回學測專區')}</div>`;
+  if (r.mode === 'gsat') return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title}。${bad.length ? `答錯 ${bad.length} 題，已收進「只練錯題」。` : '全部答對。'}</p></div>${vidBox(bad)}${bad.length ? `<section class="f"><h2>錯題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section><button class="go" data-a="gsredo">重做這 ${bad.length} 題</button>` : ''}<div class="row after">${S.gs.u === 'weak' ? btn('gsu', 'weak', '看弱點分析') + btn('gsu', '', '回學測專區') : btn('go', 'gsat', '回學測專區')}</div>`;
   const secs = [...new Set(r.qs.map(q => q.sec))], ids = new Set(bad.map(x => x[0].id));
   return `<div class="hd"><p class="sc">${k}<span> / ${n}</span></p><p>${r.title ? r.title + '。' : ''}${r.late ? '時間到，已自動交卷。' : ''}${bad.length ? `答錯${r.mode === 'exam' ? '或未答' : ''} ${bad.length} 題。` : '全部答對。'}</p></div>
   <section class="f"><h2>各範圍答對題數</h2>${secs.map(s => { const l = all.filter(x => x[0].sec === s), a = l.filter(x => oks[x[2]]).length; return `<div class="pb"><span>${s}</span><div><i style="width:${a / l.length * 100}%"></i></div><span class="num">${a}/${l.length}</span></div>`; }).join('')}</section>
-  ${r.mode === 'exam' ? `<section class="f"><h2>逐題解析</h2>${all.map(x => recap(x[0], x[1], x[2] + 1)).join('')}</section>` : bad.length ? `<section class="f"><h2>錯題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section>` : ''}
-  ${ids.size ? `<button class="go" data-a="redo">換數字重練 ${ids.size} 種錯誤題型</button>` : ''}<div class="row after">${r.mode === 'exam' ? btn('go', 'exam', '回考卷列表') : btn('start', '', '同範圍再來一回') + btn('go', 'drill', '重新選範圍')}</div>`;
+  ${vidBox(bad)}${r.mode === 'exam' ? `<section class="f"><h2>逐題解析</h2>${all.map(x => recap(x[0], x[1], x[2] + 1)).join('')}</section>` : bad.length ? `<section class="f"><h2>錯題</h2>${bad.map(x => recap(x[0], x[1])).join('')}</section>` : ''}
+  ${ids.size ? `<button class="go" data-a="redo">換數字重練 ${ids.size} 種錯誤題型</button>` : ''}<div class="row after">${r.mode === 'exam' ? btn('go', 'exam', '回考卷列表') : (r.go ? btn('goto', r.go, '同範圍再來一回') : btn('start', '', '同範圍再來一回')) + btn('go', 'drill', '重新選範圍')}</div>`;
 };
 const review = () => {
   const l = pool(), it = l[S.rv], m = notes[it.id] || {}, d = l.map(x => notes[x.id]).filter(Boolean);
   return `<div class="hd"><h1>${it.src || it.id}　${it.name || it.sec}</h1><p class="dim">通過 ${d.filter(x => x.s === 'ok').length}　待修改 ${d.filter(x => x.s === 'fix').length}　共 ${l.length} 題${it.ref ? `　改編自講義 ${it.ref}` : ''}</p></div>${it.src ? `<div class="row">${btn('rf', 1, '講義原題', S.rf)}${btn('rf', 0, '換數字版', !S.rf)}</div>` : ''}${S.rq.map(reviewOne).join('')}
   <div class="st">${btn('re', '', '換一組題目')}<div class="row">${btn('mark', 'ok', '通過', m.s === 'ok')}${btn('mark', 'fix', '待修改', m.s === 'fix')}</div>
   <label class="dim" for="note">修改意見<textarea id="note" placeholder="例如：題幹改成……">${esc(m.t || '')}</textarea></label>
+  ${S.rs === 'gs' ? '' : btn('cplink', it.id + (it.src ? '|' : '|3'), it.src ? '複製這個範例的學生連結' : '複製這題的學生連結（換數字練 3 題）')}
   <div class="row">${btn('rv', -1, '上一題')}${btn('rv', 1, '下一題')}</div><div class="row">${btn('copy', '', '複製審題意見')}${S.rs === 'gs' ? '' : btn('export', '', '匯出審題稿 (.md)')}</div><p id="msg" class="dim" role="status"></p></div>`;
 };
-const V = { home: P.home, backup: () => P.backup(S), gsat: () => gsatPage(S), lec: () => P.lecture(S), drill: () => P.drill(S), exam: () => P.exam(S), quiz, end, review };
+const V = { home: () => P.home(S), backup: () => P.backup(S), gsat: () => gsatPage(S), lec: () => P.lecture(S), drill: () => P.drill(S), exam: () => P.exam(S), quiz, end, review };
 
 /* ───── 繪製 ───── */
 const ruler = () => {
@@ -130,13 +133,13 @@ const finish = () => {
   show('end');
 };
 const busy = () => S.view === 'quiz' && (S.run.done.some(Boolean) || S.run.qs.some((q, i) => ready(q, S.run.sel[i])));
-const ask = (t, yes, fn) => { const d = $('#ask'); $('#askt').textContent = t; $('#asky').textContent = yes; $('#asky').onclick = () => { d.close(); fn(); }; d.showModal ? d.showModal() : fn(); };
+const ask = (t, yes, fn, no = '繼續作答') => { const d = $('#ask'); $('#askt').textContent = t; $('#askn').textContent = no; $('#asky').textContent = yes; $('#asky').onclick = () => { d.close(); fn(); }; d.showModal ? d.showModal() : fn(); };
 const parent = () => S.view === 'quiz' || S.view === 'end' ? (S.run.gs ? 'gsat' : S.run.mode) : S.view === 'gsat' && S.gs.u ? 'gsat' : 'home';
 const leave = to => busy() && saves(S.run) ? (keep(), clearInterval(tick), show(to)) : busy() && S.run.gs ? ask('這份模擬卷會先存起來，之後可以從模擬卷頁面繼續作答。', '離開', () => { keep(); clearInterval(tick); show(to); }) : busy() ? ask('離開後，這份考卷的作答不會保留。', '離開', () => { clearInterval(tick); show(to); }) : (clearInterval(tick), show(to));
 const tog = (k, v) => { const a = S.set[k]; S.set[k] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; };
 const reroll = () => { const it = pool()[S.rv]; if (S.rs === 'gs') { S.rq = [toQ(it)]; return; } if (S.rf === undefined) S.rf = true; S.rq = make(it, newSeed(), false, !!(it.src && S.rf)); };
 // 弱點加強：各主題平均分配題數
-const wkRun = T => { if (!T.length) return; const n = 10, l = T.flatMap((t, i) => pickWeak(t.items, Math.floor(n / T.length) + (i < n % T.length ? 1 : 0), gsState)); S.gs.u = 'weak'; begin('gsat', l.map(toQ), { title: T.length > 1 ? '弱點加強' : T[0].title }); };
+const wkRun = (T, n = 10) => { if (!T.length) return; const l = T.flatMap((t, i) => pickWeak(t.items, Math.floor(n / T.length) + (i < n % T.length ? 1 : 0), gsState)); S.gs.u = 'weak'; begin('gsat', l.map(toQ), { title: T.length > 1 ? '弱點加強' : T[0].title }); };
 const say = s => { $('#msg').textContent = s; };
 // 備份檔。有些手機不接受分享 .json，分享時改用 .txt，內容相同
 const bkFile = (ext, type) => { const d = new Date(), p = x => String(x).padStart(2, '0'); return new File([JSON.stringify(dump())], `李捷物理題庫紀錄_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.${ext}`, { type }); };
@@ -161,6 +164,11 @@ const act = {
   mkdrop: () => { ask('放棄後，這份模擬卷的作答不會保留。', '放棄', () => { save('lj-gsrun', null); draw(); }); return 1; },
   mkweak: () => { const T = topics(gsatUnits).filter(t => (S.run.weak || []).includes(t.key)); wkRun(T); return 1; },
   wkgo: v => { wkRun(v === '*' ? weakList(gsatUnits, gsState).slice(0, 3) : topics(gsatUnits).filter(t => t.key === v)); return 1; },
+  wk5: v => { wkRun(topics(gsatUnits).filter(t => t.key === v), 5); return 1; },
+  goto: v => { launch('?' + v); return 1; },
+  cplink: v => { const [c, n] = v.split('|'), u = linkOf(c, n), no = () => say('這裡無法自動複製，請手動選取：' + u); (navigator.clipboard?.writeText(u) ?? Promise.reject()).then(() => say('已複製：' + u), no); return 1; },
+  rs1: v => { const [k, id] = v.split('|'), [t, U] = P.RS[k], u = U.find(x => x.id === id); ask(`確定要重置${t}「${u.title}」嗎？這個單元的作答紀錄會全部清除，無法復原。`, '重置', () => { const c = resetIds(k, u.items.map(x => x.id)); S.bk = { t: `已重置${t}「${u.title}」，清除 ${c} 題的紀錄。` }; draw(); $('#msg')?.scrollIntoView({ block: 'nearest' }); }, '取消'); return 1; },
+  rsall: () => { ask('確定要清空全部紀錄嗎？講義範例、變化題、學測專區和模擬卷成績都會清除。', '下一步', () => ask('最後確認：清空後無法復原。還沒備份的話，請先按「取消」去下載備份檔。', '清空全部', () => { resetAll(); S.bk = { t: '已清空全部紀錄，可以從頭開始練習。' }; draw(); $('#msg').scrollIntoView({ block: 'nearest' }); }, '取消'), '取消'); return 1; },
   gsgo: v => { const u = gsatUnits.find(x => x.id === S.gs.u), l = gsPick(v === '*' ? u.items : u.items.filter(x => x.sec === v), S.gs); if (l.length) begin('gsat', l.map(toQ), { title: v === '*' ? u.title : v }); return 1; },
   gsredo: () => { const r = S.run, b = r.qs.filter((q, i) => !judge(q, r.sel[i]).ok); begin('gsat', b, { title: r.title }); return 1; }, unit: v => { S.unit = v; S.open = undefined; },
   lecone: v => { begin('lec', lecQs([v])); return 1; },
@@ -199,6 +207,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('toggle', e => { if (e.target.dataset?.u && S.view === 'drill') S.uo = [...document.querySelectorAll('details.un[open]')].map(d => d.dataset.u); }, true);
 document.addEventListener('toggle', e => { if (e.target.dataset?.sec && S.view === 'lec') S.open = [...document.querySelectorAll('details.sec[open]')].map(d => d.dataset.sec); }, true);
+document.addEventListener('toggle', e => { if (e.target.dataset?.w) S.wo = [...document.querySelectorAll('details.wt[open]')].map(d => d.dataset.w); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fillin' && $('#chk') && !$('#chk').disabled) act.check(); });
 document.addEventListener('input', e => {
   if (e.target.id === 'fillin') { const r = S.run; r.sel[r.i] = e.target.value; keep(); if ($('#chk')) $('#chk').disabled = !ready(cur(), r.sel[r.i]); }
@@ -214,4 +223,18 @@ document.addEventListener('change', e => { if (e.target.id === 'bkfile' && e.tar
 document.addEventListener('load', e => { if (e.target.matches?.('.gfw img')) shown(e.target); }, true);
 document.addEventListener('error', e => { if (e.target.matches?.('.gfw img')) e.target.parentElement.classList.add('lost'); }, true);
 const warn = () => { $('#nosave').hidden = false; }; addEventListener('lj-nosave', warn); save('lj-ver', 1); if (broken) warn();
-draw();
+// 網址直達：開始後把參數拿掉，重新整理時才不會又重來一次
+const launch = search => {
+  const g = parseGo(search, { drillUnits, lectures, drills, gsatUnits }); if (!g) return false; const x = { title: g.title, go: search.replace(/^\?/, '') };
+  if (g.t === 'none') { S.miss = 1; show('home'); S.miss = 0; }
+  if (g.t === 'page') { if (g.v === 'mock' || g.v === 'weak') { S.gs.u = g.v; show('gsat'); } else show(g.v); guard(1); }
+  if (g.t === 'unit') { S.gs.u = g.v; show('gsat'); guard(1); }
+  if (g.t === 'lec') begin('lec', lecQs([g.id]));
+  if (g.t === 'gsat') { S.gs.u = g.u.id; begin('gsat', pickWeak(g.items, g.n, gsState).map(toQ), { title: g.title }); }
+  if (g.t === 'drill') begin('drill', pick(g.items, g.n), x);
+  if (g.t === 'one') begin('drill', Array.from({ length: g.n }, () => make(byId[g.id])).flat(), x);
+  return true;
+};
+const from = location.search;
+if (/[?&]go=/.test(from)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* 略過 */ } }
+if (!launch(from)) draw();

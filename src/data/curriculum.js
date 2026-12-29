@@ -117,4 +117,4 @@ export const drillUnits = [
   { id: 'phy5-modern', book: '選修物理 V', title: '近代物理與原子結構', items: modern, secs: secs(modern) },
 ];
 export const drills = drillUnits.flatMap(u => u.items), lectures = lectureUnits.flatMap(u => u.items);
-export const SIM = { base: 'https://overgipy.github.io/GP-Physics/', name: { 'newton-second-law': '牛頓第二定律實驗', elevator: '電梯中的視重', friction: '摩擦係數的測定', atwood: '阿特午機與連體運動', oscillation: '彈簧振子與單擺', 'conical-pendulum': '錐動擺', 'force-table': '三力平衡：力桌實驗' } };
+export { SIM } from './links.js';

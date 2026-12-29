@@ -1,7 +1,7 @@
 // 作答元件：題目卡、各題型選項、解析、結果中的逐題回顧。
 import { fx, KIND } from '../engine/generator.js';
 import { judge, rank, isSet, ready } from '../engine/evaluator.js';
-import { SIM } from '../data/curriculum.js';
+import { simOf, simLink } from '../data/links.js';
 import { videos } from '../data/videos.js';
 import { working } from '../data/steps/index.js';
 import { Fig } from './diagrams.js';
@@ -11,7 +11,9 @@ export const LV = { 1: '基礎', 2: '進階' };
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const btn = (a, v, t, on, cls = '') => `<button data-a="${a}" data-v="${v}" class="${cls}" ${on === undefined ? '' : `aria-pressed="${on}"`}>${t}</button>`;
 const HOW = { multi: '選出所有正確的敘述', fill: '輸入數值，小數位數依題目指示', force: '點選所有作用力，箭頭會畫在圖上', order: '依序點選，點第一名、第二名……；再點一次可取消', step: '點選最早出錯的步驟', pic: '點選正確的圖形' };
-const sim = q => q.sim ? `<p class="sim"><a href="${SIM.base}${q.sim}/" target="_blank" rel="noopener">到模擬實驗動手看看：${SIM.name[q.sim]}</a></p>` : '';
+const sim = q => simLink(simOf(q));
+export const brief = t => { const s = t.replace(/<svg[\s\S]*?<\/svg>|<table.*?<\/table>|<[^>]+>/g, '').trim(); return s.length > 18 ? s.slice(0, 18) + '…' : s; };
+export const vid = (url, t) => `<li><a href="${url}" target="_blank" rel="noopener"><b>▶ 看老師講解</b><small>${t}</small></a></li>`;
 // 詳解附加資源：動畫、老師的講解影片、模擬實驗
 export const bag = [];
 const more = q => { const v = videos[q.id], a = `<div class="an"><button data-a="anim" data-v="${bag.push(q) - 1}">看動畫</button></div>`; return a + [v || []].flat().map(v => `<p class="sim"><a href="${v.url}" target="_blank" rel="noopener">${v.c ? '觀念影片' : '看老師講解'}：${v.t}</a></p>`).join('') + sim(q); };
@@ -39,6 +41,8 @@ export const feedback = (q, sel) => {
   return `<section class="fb" role="status"><h2 class="${j.ok ? 'good' : 'bad'}">${j.ok ? '答對了' : '還沒答對'}</h2>${j.ok ? (q.kind === 'step' ? `<h3>錯在哪裡</h3><p>${j.why}</p>` : '') : `${j.why ? `<h3>你的答案錯在哪裡</h3><p>${j.why}</p>` : ''}<h3>正解</h3><p>${right(q)}${q.kind === 'step' ? '。' + q.opts.find(o => o.ok).why : ''}</p>`}<h3>原理</h3><p>${q.why[0]}</p>${calc(q)}${more(q)}</section>`;
 };
 const dot = (q, sel, ok) => { const [c, s, t] = !ready(q, sel) ? ['none', '－', '未作答'] : ok ? ['good', '✓', '答對'] : ['bad', '✕', '答錯']; return `<i class="dot ${c}" role="img" aria-label="${t}">${s}</i>${c === 'none' ? '<em class="na">未作答</em>' : ''}`; };
+// 結算頁：把答錯題目的講解影片直接列出來，不用逐題點開
+export const vidBox = bad => { const seen = new Set(), l = bad.flatMap(([q]) => q.gs ? q.vids.map(url => ({ url, t: `${q.sec}「${brief(q.q)}」` })) : [videos[q.id] || []].flat().map(v => ({ url: v.url, t: `${q.src ? q.src + ' ' : ''}${v.t}` }))).filter(v => !seen.has(v.url) && seen.add(v.url)); return l.length ? `<section class="f"><h2>答錯的題目，看老師講解</h2><ul class="vl">${l.slice(0, 8).map(v => vid(v.url, v.t)).join('')}</ul></section>` : ''; };
 // 結果頁的單題回顧
 export const recap = (q, sel, no) => { const j = judge(q, sel); if (q.gs) return `<details><summary>${dot(q, sel, j.ok)}${no ? no + '. ' : ''}${q.sec}${q.part ? `（第 ${q.part} 小題）` : ''}：${q.q.replace(/<table.*?<\/table>|<[^>]+>/g, '').slice(0, 24)}…</summary><div class="rc">${card(q, sel, true)}${opts(q, sel, true)}<ul><li>你的答案：${gsMine(q, sel)}</li><li>正解：${gsRight(q)}</li></ul>${gsWork(q)}</div></details>`; return `<details><summary>${dot(q, sel, j.ok)}${no ? no + '. ' : ''}${q.src ? q.src + ' ' : ''}${q.name}${q.part ? `（第 ${q.part} 小題）` : ''}</summary><div class="rc">${q.stem ? `<p>${q.stem}</p>` : ''}<p>${q.q}</p>${fig(q, sel, true)}${q.kind === 'pic' ? opts(q, sel, true) : ''}<ul><li>你的答案：${mine(q, sel)}${!j.ok && j.why ? '。' + j.why : ''}</li><li>正解：${right(q)}</li></ul>${calc(q)}${more(q)}</div></details>`; };
 // 審題頁：直接攤開正解與每個選項的說明

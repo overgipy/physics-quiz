@@ -70,6 +70,21 @@ test/                        驗算與匯出（keys/*.js 是各章的獨立驗�
 - 影片：在 `src/data/videos.js` 加上題號與 YouTube 代碼。
 - 動畫：共用樣板在 `src/components/animKit.js`，題號對照在 `src/components/anim.js` 的 `USE` 與 `src/components/anim/` 各章檔案。目前每一題都有動畫，新增題目時要一併補上（測試會檢查）。動畫程式在畫面出現後才於背景載入。`anim/` 內的動畫若回傳 `key`，測試會自動核對它等於該題的答案。沒有使用題目數值的動畫（函式沒有參數），播放器會標示「觀念示意動畫」。
 
+## 直達連結（影片說明欄、實驗室用）
+
+`https://overgipy.github.io/physics-quiz/?go=代碼&n=題數`，規則在 `src/engine/deeplink.js`。
+
+| 代碼 | 作用 |
+|---|---|
+| `B`、`KF,KG` | 變化題的主題（該主題題號開頭的英文），預設 5 題 |
+| `phy1-newton` | 變化題整個單元，預設 5 題 |
+| `B12` | 單一題型換數字連練，預設 3 題 |
+| `4-2-8` | 講義範例 |
+| `gs3`、`gs3.2` | 學測專區的單元頁、單元裡的第 2 個主題 |
+| `mock`、`weak` | 學測模擬卷、弱點分析 |
+
+`#review` 頁面可以直接按按鈕複製連結。連結貼出去之後，代碼不要更動（`test/links.test.js` 會檢查）。主題對應的模擬實驗與頻道網址在 `src/data/links.js`。
+
 ## 指令
 
 ```

@@ -109,3 +109,15 @@ sub{font-size:.7em;line-height:0}
 @media (min-width:960px){.rs,.tip,.stick{max-width:800px;margin-inline:auto}.stick .go{display:block}}
 /* 與首頁、實驗網站互相連結 */
 .sites{display:flex;gap:8px;padding-top:16px}.sites a{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:10px;background:var(--ctl);color:var(--c);text-decoration:none;font-weight:700}.sites a:hover{border-color:var(--c)}.sites+.hd{padding-top:18px}@media (min-width:960px){.sites{max-width:800px;margin-inline:auto}}
+
+/* 講義範例的單元按鈕：固定欄數，最後一個不會單獨撐滿整行 */
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:640px){.tabs:not(.two){grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 講解影片清單、弱點補救、重置 */
+.vl{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.vl a{display:block;padding:10px 14px;border:2px solid var(--line);border-radius:10px;text-decoration:none;background:var(--ctl)}.vl a:hover{border-color:var(--c)}.vl b{font-size:16px}.vl small{display:block;color:var(--dim);font-size:14px}
+.wt,.wm{border:0;padding:0}.wt summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;list-style:none}.wt summary::-webkit-details-marker{display:none}.wt summary::after{content:'＋';color:var(--dim);flex:none}.wt[open] summary::after{content:'－'}.wt summary>span{flex:1}.wt summary:hover{background:var(--card)}
+.wm summary{color:var(--c);font-size:15px;padding:4px 0 12px}.wa{padding:0 4px 16px}.wa .sim{margin-top:10px}
+.dan{border-color:var(--r);color:var(--r)}.flat li button{width:auto;flex:none;border:2px solid var(--line);background:var(--ctl);border-radius:10px;padding:6px 16px}
+main footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:15px;text-align:center}
+.ex .wa button.go{display:block;background:var(--c);border:2px solid var(--c);border-radius:10px;color:#00131a;text-align:center;padding:8px 14px}
+@media (min-width:960px){.bk{max-width:800px;margin-inline:auto}}

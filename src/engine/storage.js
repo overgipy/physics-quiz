@@ -20,7 +20,10 @@ export const addMas = (id, ok) => { const m = masOf(id); mas[id] = { r: m.r + (o
 let gs = obj('lj-gsat'), gt = obj('lj-gst');
 export const gsState = id => gs[id] || '';
 export const setGs = (id, ok) => { gs[id] = ok ? 'ok' : 'redo'; gt[id] = now(); save('lj-gsat', gs); save('lj-gst', gt); };
-export const resetAll = () => { lec = {}; mas = {}; gs = {}; gt = {}; ['lj-lec', 'lj-mas', 'lj-hist', 'lj-gsat', 'lj-gst', 'lj-gsexh', 'lj-gsrun', 'lj-run'].forEach(k => { delete mem[k]; try { localStorage.removeItem(k); } catch { /* 略過 */ } }); };
+// 重置部分題目：kind 為 lec、mas、gsat
+export const resetIds = (kind, ids) => { const o = { lec, mas, gsat: gs }[kind]; let k = 0; ids.forEach(id => { if (id in o) { delete o[id]; k++; } if (kind === 'gsat') delete gt[id]; }); kind === 'gsat' ? (save('lj-gsat', gs), save('lj-gst', gt)) : save('lj-' + kind, o); return k; };
+export const has = (kind, id) => id in { lec, mas, gsat: gs }[kind];
+export const resetAll = () => { lec = {}; mas = {}; gs = {}; gt = {}; ['lj-lec', 'lj-mas', 'lj-hist', 'lj-gsat', 'lj-gst', 'lj-gsexh', 'lj-exhist', 'lj-gsrun', 'lj-run'].forEach(k => { delete mem[k]; try { localStorage.removeItem(k); } catch { /* 略過 */ } }); };
 
 /* ───── 做到一半的練習：每個模式各記一份 ───── */
 export const getRun = m => obj('lj-run')[m] || null;

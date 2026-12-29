@@ -7,6 +7,8 @@ export const n = (x, d = 2) => String(+rd(x, d)).replace('-', '−');
 export const fx = (x, d = 2) => { const s = rd(x, d); return Math.abs(x - s) < 1e-9 * Math.max(1, Math.abs(x)) ? String(+s) : s; };
 // 題目要求的小數位數；沒寫時傳回 undefined
 const asked = t => /取到小數第三位/.test(t) ? 3 : /取到小數第二位/.test(t) ? 2 : /取到小數第一位/.test(t) ? 1 : /取(到)?整數/.test(t) ? 0 : undefined;
+// 畫面上的位數提示：統一寫成「若非整數，取到小數第二位」，學生不會由有沒有提示猜到答案是不是整數
+export const hint = t => t.replace(/(?<!若非整數，)取到小數第([一二三])位/g, '若非整數，取到小數第$1位');
 // 數值單選：自動剔除 0、負數與重複的錯誤選項
 export const num = (ans, u, bad) => ({ ok: `${n(ans)} ${u}`, bad: bad.filter(b => b[0] > 0).map(([x, w]) => [`${n(x)} ${u}`, w]), ans });
 export const fill = (ans, u, miss) => ({ kind: 'fill', ans, u, miss: miss.filter(m => m[0] > 0) });
@@ -71,7 +73,7 @@ export const make = (it, seed = newSeed(), asFill = false, first = false) => {
     const o = it.make(r), ps = (o.parts || [o]).map(p => p.zero ? null : build(p, r, asFill, o.stem));
     if (ps.some(p => !p)) continue;
     const av = Object.assign({}, ...(o.parts || [o]).map(p => p.v || {}));               // 供詳解動畫使用
-    return ps.map((p, i) => ({ id: it.id, av, src: it.src || '', page: it.page || 0, first, sec: it.sec, type: it.type, lv: it.lv, name: it.name, sim: it.sim, ref: it.ref || '', stem: o.stem || '', part: o.parts ? i + 1 : 0, of: ps.length, tries: k, mk: [seed, +asFill, +first], ...p, fig: o.parts ? o.fig || '' : p.fig, pfig: o.parts ? p.fig : '' }));
+    return ps.map((p, i) => ({ id: it.id, av, src: it.src || '', page: it.page || 0, first, sec: it.sec, type: it.type, lv: it.lv, name: it.name, sim: it.sim, ref: it.ref || '', stem: hint(o.stem || ''), part: o.parts ? i + 1 : 0, of: ps.length, tries: k, mk: [seed, +asFill, +first], ...p, q: hint(p.q), fig: o.parts ? o.fig || '' : p.fig, pfig: o.parts ? p.fig : '' }));
   }
   throw Error('無法產生題目 ' + it.id);
 };
